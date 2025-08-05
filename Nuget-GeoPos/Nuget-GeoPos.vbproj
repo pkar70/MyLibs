@@ -18,8 +18,8 @@
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <Authors>pkar</Authors>
     <PackageTags>geoposition, geolocation, helpers</PackageTags>
-    <Version>1.6.4</Version>
-    <PackageReleaseNotes>add: geowiki search</PackageReleaseNotes>
+    <Version>1.7.1</Version>
+    <PackageReleaseNotes>add: panorama mapservices</PackageReleaseNotes>
     <SymbolPackageFormat>symbols.nupkg</SymbolPackageFormat>
 	  <GenerateDocumentationFile>True</GenerateDocumentationFile>
 	  <PackageId>pkar.$(AssemblyName)</PackageId>

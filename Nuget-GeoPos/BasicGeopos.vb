@@ -1,7 +1,5 @@
 ﻿
 
-Imports System.Collections.Specialized
-Imports System.Net
 Imports System.Reflection
 Imports System.Text.RegularExpressions
 
@@ -443,10 +441,19 @@ Public Class BasicGeopos
         {"wikimap", "https://wikimap.toolforge.org/?lat=%lat&lon=%lon&zoom=%zoom&lang=en&wp=false"},
 {"yandex", "https://www.waze.com/livemap/?zoom=%zoom&lat=%lat&lon=%lon"},
         {"geouri", "geo:%lat,%lon"},
-        {"geouriAlt", "geo:%lat,%lon,%alt"}
+        {"geouri.alt", "geo:%lat,%lon,%alt"},
+        {"panorama", "https://www.udeuschle.de/panoramas/panqueryfull.aspx?mode=newstandard&data=lon:%lon$$$lat:%lat$$$alt:auto$$$altcam:10$$$language:en"},
+        {"panorama.ggl", "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=%lat,%lon&heading=0&pitch=0&fov=90"},
+        {"peakfinder", "https://www.peakfinder.org/?lat=%lat&lng=%lon&alt=2&fov=90&cfg=s&name=panorama"}
         }
 
-
+    ''' <summary>
+    ''' Get sorted map services, as Dictionary(Of String, String) with keys sorted by name (case-insensitive)
+    ''' </summary>
+    ''' <returns>Dictionary of map services, sorted by name</returns>
+    Public Shared Function GetSortedMapServices() As Dictionary(Of String, String)
+        Return MapServices.OrderBy(Function(kvp) kvp.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(Function(kvp) kvp.Key, Function(kvp) kvp.Value)
+    End Function
 
     ''' <summary>
     ''' returns link to map service from current geoposition
@@ -498,7 +505,7 @@ Public Class BasicGeopos
     ''' </summary>
     ''' <returns></returns>
     Public Function DumpAsJson() As String
-        Return "{""Latitude"": " & Latitude & ", ""Longitude"": " & Longitude & ", ""Altitude"": " & Altitude & "}"
+        Return "{""Latitude"":   " & Latitude & ", ""Longitude"": " & Longitude & ", ""Altitude"": " & Altitude & "}"
     End Function
 #End Region
 
@@ -795,7 +802,8 @@ Public Class BasicGeopos
 
     ''' <summary>
     ''' Try to construct BasicGeopos from any .Net object with Latitude, Longitude and Altitude properties or fields.
-    ''' It can be UWP BasicGeoposition, .Net Framework GeoCoordinate, or MAUI Location (or even your own types)
+    ''' It can be UWP BasicGeoposition, .Net Framework GeoCoordinate, or MAUI Location (or even your own types).
+    ''' But be warned: it uses reflection, so types metadata have to be available. It should work in WPF Release build, but maybe it would not work in UWP Release build (and work in UWP Debug build)
     ''' </summary>
     ''' <returns>BasicGeopos created from input parameter, or NULL if something goes wrong (e.g. no Latitude or Longitude given - Altitude is not required)</returns>
     Public Shared Function FromObject(anyObject As Object) As BasicGeopos
@@ -853,6 +861,7 @@ Public Class BasicGeopos
     ''' <summary>
     ''' Try to copy Latitude, Longitude and Altitude to any .Net object (to Properties).
     ''' It can be .Net Framework GeoCoordinate, or MAUI Location (or even your own types)
+    ''' But be warned: it uses reflection, so types metadata have to be available. It should work in WPF Release build, but maybe it would not work in UWP Release build (and work in UWP Debug build)
     ''' </summary>
     ''' <param name="anyObject">Object to insert values into</param>
     Public Sub CopyTo(anyObject As Object)

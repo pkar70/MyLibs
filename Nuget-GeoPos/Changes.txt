@@ -1,4 +1,11 @@
-﻿v1.5.7
+﻿v.1.7.0
+* add: GetSortedMapServices
+* add: map service panorama (udeuschle.de), panorama from google, and peakfinder
+
+v.1.6.0
+* add: GeoWikiGetItemsAsync, GeoWikiGetQueryUri, GeoWikiImport
+
+v1.5.7
 * add: map service mapa-turystyczna.pl
 
 v1.5.6

@@ -132,6 +132,10 @@ Known mapservices:
 * copernix
 * wikimap
 * oldmaps
+// since v.1.7.0
+* panorama (udeuschle.de)
+* panorama from google
+* peakfinder
 
 
 # BasicGeoposWithRadius
