@@ -28,7 +28,7 @@ Partial Public Module DotNetExtensions
 
 
     ''' <summary>
-    ''' convert string MAC address (hex bytes separated by '-' or ':') to ULong
+    ''' convert string MAC address (hex num separated by '-' or ':') to ULong
     ''' </summary>
     <Runtime.CompilerServices.Extension()>
     Public Function MacStringToULong(ByVal MACstring As String) As ULong
@@ -951,6 +951,85 @@ Partial Public Module DotNetExtensions
     End Function
 
 
+    ''' <summary>
+    ''' As IndexOf, but returns lower IndexOf from both string
+    ''' </summary>
+    ''' <param name="basestring"></param>
+    ''' <returns>-1 if none of substring exists, or index of substring</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function IndexOfFirst(ByVal basestring As String, text1 As String, text2 As String) As Integer
+
+        Dim iInd1 As Integer = basestring.IndexOf(text1)
+        Dim iInd2 As Integer = basestring.IndexOf(text2)
+
+        If iInd1 < 0 Then Return iInd2
+        If iInd2 < 0 Then Return iInd1
+
+        If iInd1 < iInd2 Then Return iInd1
+        Return iInd2
+
+    End Function
+
+    ''' <summary>
+    ''' As IndexOf, but returns lower IndexOf from both string
+    ''' </summary>
+    ''' <param name="basestring"></param>
+    ''' <returns>-1 if none of substring exists, or index of substring</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function IndexOfFirst(ByVal basestring As String, substrings As String()) As Integer
+
+        If substrings.Length < 1 Then Return -1
+
+        Dim iInd As Integer = basestring.IndexOf(substrings(0))
+
+        For iLp As Integer = 1 To substrings.Length - 1
+            iInd = basestring.IndexOfFirst(substrings(0), substrings(iLp))
+        Next
+
+        Return iInd
+
+    End Function
+
+
+
+    ''' <summary>
+    ''' Remove HTML tags from string
+    ''' </summary>
+    <Runtime.CompilerServices.Extension()>
+    Public Function StripHtmlTags(ByVal basestring As String) As String
+
+        Dim ret As String = basestring
+
+        Do
+            Dim iInd1 As Integer = ret.IndexOf("<")
+            Dim iInd2 As Integer = ret.IndexOf(">")
+
+            If iInd1 < 0 Then Return ret.Replace("  ", " ").Trim
+            If iInd2 < 0 Then Return ret.Substring(0, iInd1).Replace("  ", " ").Trim
+
+            ret = ret.Substring(0, iInd1) & " " & ret.Substring(iInd2 + 1)
+        Loop
+    End Function
+
+    ''' <summary>
+    ''' Remove HTML comments from string
+    ''' </summary>
+    <Runtime.CompilerServices.Extension()>
+    Public Function StripHtmlComments(ByVal basestring As String) As String
+
+        Dim ret As String = basestring
+
+        Do
+            Dim iInd1 As Integer = ret.IndexOf("<!--")
+            Dim iInd2 As Integer = ret.IndexOf("-->")
+
+            If iInd1 < 0 Then Return ret.Replace("  ", " ").Trim
+            If iInd2 < 0 Then Return ret.Substring(0, iInd1).Replace("  ", " ").Trim
+
+            ret = ret.Substring(0, iInd1) & " " & ret.Substring(iInd2 + 3)
+        Loop
+    End Function
+
 #End Region
 
 
@@ -1035,7 +1114,53 @@ Partial Public Module DotNetExtensions
 #Region "Long"
 
     ''' <summary>
-    ''' return file len converted to string, using full name (byte/bytes, with binary prefixes: kibi, mebi, gibi, tebi, pebi and exbi
+    ''' return "bignum" as string, rounded to max three digits, order of magnitude as ISO prefix (kilo, mega, giga, tera, peta, exa)
+    ''' </summary>
+    <Runtime.CompilerServices.Extension()>
+    Public Function ToStringISOsufix(ByVal num As Long, fullPrefiks As Boolean, unit As String) As String
+        ' integer.max = 2 147 483 647, ≈ 2 GiB; long.max = 9,223,372,036,854,775,807 ≈ 9 EiB
+        If num < 10000 Then Return num & " " & unit
+        num \= 1000
+        If num < 2000 Then Return num & " " & If(fullPrefiks, "kilo", "k") & unit
+        num \= 1000
+        If num < 2000 Then Return num & " " & If(fullPrefiks, "mega", "M") & unit
+        num \= 1000
+        If num < 2000 Then Return num & " " & If(fullPrefiks, "giga", "G") & unit
+
+        ' now, only LONG
+        num \= 1000
+        If num < 2000 Then Return num & " " & If(fullPrefiks, "tera", "T") & unit
+        num \= 1000
+        If num < 2000 Then Return num & " " & If(fullPrefiks, "peta", "P") & unit
+        num \= 1000
+        Return num & " " & If(fullPrefiks, "exa", "E") & unit
+    End Function
+
+    ''' <summary>
+    ''' return "bignum" as string, rounded to max three digits, order of magnitude as binary prefix (kibi, mebi, gibi, tebi, pebi and exbi)
+    ''' </summary>
+    <Runtime.CompilerServices.Extension()>
+    Public Function ToStringISObinarySufix(ByVal num As Long, fullPrefiks As Boolean, unit As String) As String
+        ' integer.max = 2 147 483 647, ≈ 2 GiB; long.max = 9,223,372,036,854,775,807 ≈ 9 EiB
+        If num < 10000 Then Return num & " " & unit
+        num \= 1024
+        If num < 2000 Then Return num & " " & If(fullPrefiks, "kibi", "ki") & unit
+        num \= 1024
+        If num < 2000 Then Return num & " " & If(fullPrefiks, "mebi", "Mi") & unit
+        num \= 1024
+        If num < 2000 Then Return num & " " & If(fullPrefiks, "gibi", "Gi") & unit
+
+        ' now, only LONG
+        num \= 1024
+        If num < 2000 Then Return num & " " & If(fullPrefiks, "tebi", "Ti") & unit
+        num \= 1024
+        If num < 2000 Then Return num & " " & If(fullPrefiks, "pebi", "Pi") & unit
+        num \= 1024
+        Return num & " " & If(fullPrefiks, "exbi", "Ei") & unit
+    End Function
+
+    ''' <summary>
+    ''' return file len converted to string, using full name (byte/num, with binary prefixes: kibi, mebi, gibi, tebi, pebi and exbi; it differentiates between singular and plural (byte/bytes)
     ''' </summary>
     <Runtime.CompilerServices.Extension()>
     Public Function FileLen2string(ByVal bytes As Long) As String
@@ -1253,7 +1378,7 @@ Partial Public Module DotNetExtensions
 
 #Region "Ulong"
     ''' <summary>
-    ''' convert ULong to shortest hex bytes string (e.g. "15", "01:2A", etc.), e.g. for Bluetooth MAC
+    ''' convert ULong to shortest hex num string (e.g. "15", "01:2A", etc.), e.g. for Bluetooth MAC
     ''' </summary>
     <Runtime.CompilerServices.Extension()>
     Public Function ToHexBytesString(ByVal value As ULong) As String
@@ -1348,6 +1473,15 @@ Partial Public Module DotNetExtensions
     End Function
 
     ''' <summary>
+    ''' return date as string in Exif 2.3 format ("yyyy.MM.dd HH:mm:ss")
+    ''' </summary>
+    <Runtime.CompilerServices.Extension()>
+    Public Function ToExifString(ByVal oDate As DateTimeOffset) As String
+        Return oDate.ToString("yyyy.MM.dd HH:mm:ss")
+    End Function
+
+
+    ''' <summary>
     ''' returns 'smaller' date of two dates
     ''' </summary>
     <Runtime.CompilerServices.Extension()>
@@ -1380,7 +1514,7 @@ Partial Public Module DotNetExtensions
 #Region "Byte()"
 
     ''' <summary>
-    ''' dump byte array as hex string ("0x12 0x45 ..."), max 16 bytes
+    ''' dump byte array as hex string ("0x12 0x45 ..."), max 16 num
     ''' </summary>
     ''' <param name="aArr"></param>
     ''' <param name="iSpaces"></param>

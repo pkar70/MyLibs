@@ -1,4 +1,14 @@
-﻿
+﻿# version x.2.10
+* Long.ToStringISObinarySufix, ToStringISOsufix
+
+# version x.2.9
+* DateTimeOffset.ToExifString
+
+# version x.2.8
+* string.IndexOfFirst
+* string.StripHtmlTags
+* string.StripHtmlComments
+
 # version x.2.7
 * string.Not*
 * string.Parse*

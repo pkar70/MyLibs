@@ -89,6 +89,9 @@ If some extension is added in v1.x.y, then it would be present also in v2.x.y (n
 
     String.CountChar    // since x.2.7
 
+    String.IndexOfFirst // since x.2.8
+    String.StripHtmlTags // since x.2.8
+    String.StripHtmlComments // since x.2.8
 
 # for Integer
 
@@ -112,6 +115,8 @@ If some extension is added in v1.x.y, then it would be present also in v2.x.y (n
     Long.ToSIstringWithPrefix(unitSymbol As String, Optional fullPrefix As Boolean = False, Optional binary As Boolean = False) As String
     Long.Abs // since x.2.5, same as Math.Abs
     Long.Sign // since x.2.5, same as Math.Sign
+    Long.ToStringISObinarySufix // since x.2.10
+    Long.ToStringISOsufix // since x.2.10
 
 # for Ulong
 
@@ -137,6 +142,7 @@ If some extension is added in v1.x.y, then it would be present also in v2.x.y (n
     TimeSpan.ToStringDHMS() As String
     Date.TwoLetterWeekDayPL(Optional bezOgonkow As Boolean = False) As String // ['bezOgonkow' since x.1.3]
     Date.ToExifString() As String
+    DateTimeOffset.ToExifString() As String // since x.2.9
 
     Date.Min(date1 As Date) As Date    // since x.2.2, analog of Math.Min(int0, int1)
     Date.Min(date1 As Date) As Date    // since x.2.2, analog of Math.Min(int0, int1)
