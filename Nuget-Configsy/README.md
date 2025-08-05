@@ -109,6 +109,10 @@ It can use three JSON sources:
     Function GetSettingsDate(sName As String, dDefault As DateTimeOffset) As DateTimeOffset
 
 
+## helper functions    
+    Function IsSettingsDateOlder(sName As String, howOld As TimeSpan) As Boolean // since x.0.5
+    Sub AppendSettingsString(sName As String, value As String, Optional bRoam As Boolean = False) // since x.0.8
+
 # providers
 
 ## JsonRwConfiguration

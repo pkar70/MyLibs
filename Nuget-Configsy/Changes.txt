@@ -1,4 +1,6 @@
-﻿
+﻿vx.0.7
+* IsSettingsDateOlder(sName As String, howOld As TimeSpan) As Boolean
+
 v2.0.4
  Change visible only for .Net Standard 2.0 and above:
  * JsonRwConfigurationSource.New(bUseTemp As Boolean, bUseLocal As Boolean, bUseRoam As Boolean, bReadOnly As Boolean)

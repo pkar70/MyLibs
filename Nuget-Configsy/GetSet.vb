@@ -90,7 +90,11 @@ Public Module GetSet
                             Optional bUseCmdLineArgs As Boolean = True)
 
 
+        Debug.WriteLine("InitSettings v2")
+
         Dim oBuilder As New ConfigurationBuilder()
+
+        Debug.WriteLine("InitSettings v2 1")
 
         If Not String.IsNullOrWhiteSpace(sINIcontent) Then
             oBuilder = oBuilder.AddIniReleaseDebugSettings(sINIcontent, bIniUseDebug)
@@ -98,26 +102,40 @@ Public Module GetSet
 
         Dim sAppName As String = JsonRwConfigurationProvider.GetAppName
 
+        Debug.WriteLine("InitSettings v2 2")
+
         Dim dictionaryOfEnvVars As IDictionary = Environment.GetEnvironmentVariables()
         If bUseEnvVars AndAlso dictionaryOfEnvVars IsNot Nothing Then
             oBuilder = oBuilder.AddEnvironmentVariablesROConfigurationSource(sAppName, dictionaryOfEnvVars) ' Environment.GetEnvironmentVariables, Std 2.0
         End If
 
+        Debug.WriteLine("InitSettings v2 3")
+
         If configSource IsNot Nothing Then
             oBuilder = oBuilder.Add(configSource)
         End If
+
+        Debug.WriteLine("InitSettings v2 4")
 
         If (JsonUseTemp Or JsonUseLocal Or JsonUseRoam) Then
             oBuilder = oBuilder.AddJsonRwSettings(JsonUseTemp, JsonUseLocal, JsonUseRoam, JsonReadOnly)
         End If
 
+        Debug.WriteLine("InitSettings v2 5")
+
         Dim cmdLineArgs As List(Of String) = Nothing
         If bUseCmdLineArgs Then cmdLineArgs = Environment.GetCommandLineArgs.ToList
         If cmdLineArgs IsNot Nothing Then oBuilder = oBuilder.AddCommandLineRO(cmdLineArgs)
 
+        Debug.WriteLine("InitSettings v2 6")
+
         Dim settings As Microsoft.Extensions.Configuration.IConfigurationRoot = oBuilder.Build
 
+        Debug.WriteLine("InitSettings v2 7")
+
         InitSettings(settings)
+
+        Debug.WriteLine("InitSettings v2 8")
 
     End Sub
 
@@ -160,6 +178,21 @@ Public Module GetSet
         _settingsGlobal(sName) = value
 
     End Sub
+
+    ''' <summary>
+    ''' appemd text to variable sName, Roam or local. No additional CrLf or similar characters are appended by method.
+    ''' </summary>
+    ''' <param name="sName">name of variable</param>
+    ''' <param name="value">string to be appended</param>
+    ''' <param name="bRoam">True if roaming, False if local</param>
+    Public Sub AppendSettingsString(sName As String, value As String, Optional bRoam As Boolean = False)
+        SettingsCheckInit()
+
+        Dim prevValue As String = GetSettingsString(sName, "")
+        SetSettingsString(sName, prevValue & value)
+    End Sub
+
+
 
     ''' <summary>
     ''' set variable sName to value, Roam or local
@@ -312,6 +345,18 @@ Public Module GetSet
 
         Return DateTime.Now.ToString("yyyy.MM.dd HH:mm:ss")
     End Function
+
+    ''' <summary>
+    ''' check if date from settings is older than howOld
+    ''' </summary>
+    ''' <param name="sName">name of variable</param>
+    ''' <param name="howOld">max difference between settingsdate and Now</param>
+    ''' <returns>TRUE if settings is not defined, or if date from settings + howOld is older than Date.Now</returns>
+    Public Function IsSettingsDateOlder(sName As String, howOld As TimeSpan) As Boolean
+        Dim dTestVal As DateTimeOffset = GetSettingsDate(sName, DateTimeOffset.MinValue)
+        Return dTestVal.Add(howOld) < DateTimeOffset.Now
+    End Function
+
 
 #End Region
 
