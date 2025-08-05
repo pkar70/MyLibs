@@ -52,6 +52,16 @@ Public Class ObservableList(Of TYP)
     End Sub
 
     ''' <summary>
+    ''' Clears List, and Adds the elements of the specified collection ('macro' for Clear+AddRange).
+    ''' </summary>
+    ''' <param name="collection">The collection whose elements should be added to the end of the list. The collection itself cannot be null, but it can contain elements that are null, if type T is a reference type.</param>
+    Public Sub SetFromRange(collection As IEnumerable(Of TYP))
+        Clear()
+        AddRange(collection)
+    End Sub
+
+
+    ''' <summary>
     ''' Removes the first occurrence of a specific object from the list.
     ''' </summary>
     ''' <param name="item">The object to remove from the list. The value can be null for reference types.</param>

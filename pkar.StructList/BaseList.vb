@@ -76,8 +76,10 @@ Public Class BaseList(Of TYP)
     ''' <summary>
     ''' load list from file
     ''' </summary>
+    ''' <param name="doClear">if True, then clear list before loading new data</param>
+    ''' <remarks>if file doesn't exist or is empty, it will be filled with default content (see InsertDefaultContent)</remarks>
     ''' <returns>False: no or empty file, True: something was read</returns>
-    Public Overridable Function Load() As Boolean
+    Public Overridable Function Load(Optional doClear As Boolean = False) As Boolean
         If _filename = "" Then
             Throw New ArgumentException("List is not file backed - cannot load it")
         End If
@@ -93,9 +95,9 @@ Public Class BaseList(Of TYP)
             Return False
         End If
 
-        If Import(sTxt) Then Return True
+        If Import(sTxt, doClear) Then Return True
         ' if we simply Append to file, it can have last "]" missing, so we try adding it
-        Return Import(sTxt & "]")
+        Return Import(sTxt & "]", doClear)
 
     End Function
 
@@ -116,13 +118,18 @@ Public Class BaseList(Of TYP)
     ''' <summary>
     ''' load list from string
     ''' </summary>
+    ''' <param name="doClear">if True, then clear list before loading new data</param>
+    ''' <param name="jsonContent">JSON string to be deserialized</param>
     ''' <returns>False if string cannot be deserialized</returns>
-    Public Overridable Function Import(jsonContent As String) As Boolean
+    Public Overridable Function Import(jsonContent As String, Optional doClear As Boolean = False) As Boolean
 
         Dim initMem As Long = GetKibibytes()
 
         Try
             Dim lista As ObservableList(Of TYP) = Newtonsoft.Json.JsonConvert.DeserializeObject(jsonContent, GetType(ObservableList(Of TYP)))
+            If lista Is Nothing Then Return False
+            If doClear Then Clear()
+
             MyBase.AddRange(lista)
             _loadMemSizeKB = GetKibibytes() - initMem
             Return True
@@ -172,7 +179,7 @@ Public Class BaseList(Of TYP)
             Throw New ArgumentException("List is not file backed - cannot save it")
         End If
 
-        If MyBase.Count < 1 Then Return False
+        'If MyBase.Count < 1 Then Return False
 
         Dim sTxt As String = Export(bIgnoreNulls)
 
@@ -292,7 +299,7 @@ Public Class BaseList(Of TYP)
     ''' <param name="count">Save after defined number of DelayedSave call</param>
     ''' <param name="time">Save after defined TimeSpan after last DelayedSave call</param>
     Public Sub SetDelay(count As UInt16, time As TimeSpan)
-        _SaveMetaDataTimer.Dispose()
+        _SaveMetaDataTimer?.Dispose()
         _SaveMetaDataTimer = Nothing
 
         If _isDirty Then Save()
@@ -304,13 +311,22 @@ Public Class BaseList(Of TYP)
     End Sub
 
     ''' <summary>
+    ''' Configure DelayedSave (and saves dictionary if it is dirty now). 
+    ''' </summary>
+    ''' <param name="count">Save after defined number of DelayedSave call</param>
+    ''' <param name="seconds">Save after seconds after last DelayedSave call</param>
+    Public Sub SetDelay(count As UInt16, seconds As Integer)
+        SetDelay(count, TimeSpan.FromSeconds(seconds))
+    End Sub
+
+    ''' <summary>
     ''' mark list as dirty for DelayedSave
     ''' </summary>
     ''' <param name="force">TRUE if it should be saved without delay</param>
     Public Sub DelayedSave(Optional force As Boolean = False)
         _isDirty = True
 
-        _SaveMetaDataTimer.Dispose()
+        _SaveMetaDataTimer?.Dispose()
         _SaveMetaDataTimer = Nothing
 
         _CurrSaveMetaDataCounter -= 1
@@ -323,7 +339,7 @@ Public Class BaseList(Of TYP)
 
         Save()
         _isDirty = False
-        _CurrSaveMetaDataCounter = 0
+        _CurrSaveMetaDataCounter = _SaveMetaDataAfterCount
     End Sub
 
 #End Region

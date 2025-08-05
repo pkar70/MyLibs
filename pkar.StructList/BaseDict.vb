@@ -151,7 +151,7 @@ Public Class BaseDict(Of TKEY, TVALUE)
     Public Overridable Function Save(Optional bIgnoreNulls As Boolean = False) As Boolean
 
         If _dict Is Nothing Then Return False
-        If _dict.Count < 1 Then Return False
+        'If _dict.Count < 1 Then Return False
 
         Dim sTxt As String = Export(bIgnoreNulls)
 
@@ -239,7 +239,7 @@ Public Class BaseDict(Of TKEY, TVALUE)
     ''' <param name="count">Save after defined number of DelayedSave call</param>
     ''' <param name="time">Save after defined TimeSpan after last DelayedSave call</param>
     Public Sub SetDelay(count As UInt16, time As TimeSpan)
-        _SaveMetaDataTimer.Dispose()
+        _SaveMetaDataTimer?.Dispose()
         _SaveMetaDataTimer = Nothing
 
         If _isDirty Then Save()
@@ -251,13 +251,22 @@ Public Class BaseDict(Of TKEY, TVALUE)
     End Sub
 
     ''' <summary>
+    ''' Configure DelayedSave (and saves dictionary if it is dirty now). 
+    ''' </summary>
+    ''' <param name="count">Save after defined number of DelayedSave call</param>
+    ''' <param name="seconds">Save after seconds after last DelayedSave call</param>
+    Public Sub SetDelay(count As UInt16, seconds As Integer)
+        SetDelay(count, TimeSpan.FromSeconds(seconds))
+    End Sub
+
+    ''' <summary>
     ''' mark dictionary as dirty for DelayedSave.
     ''' </summary>
     ''' <param name="force">TRUE if it should be saved without delay</param>
     Public Sub DelayedSave(Optional force As Boolean = False)
         _isDirty = True
 
-        _SaveMetaDataTimer.Dispose()
+        _SaveMetaDataTimer?.Dispose()
         _SaveMetaDataTimer = Nothing
 
         _CurrSaveMetaDataCounter -= 1
@@ -270,7 +279,7 @@ Public Class BaseDict(Of TKEY, TVALUE)
 
         Save()
         _isDirty = False
-        _CurrSaveMetaDataCounter = 0
+        _CurrSaveMetaDataCounter = _SaveMetaDataAfterCount
     End Sub
 
 #End Region

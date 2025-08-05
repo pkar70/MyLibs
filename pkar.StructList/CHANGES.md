@@ -1,4 +1,16 @@
 ﻿
+# version 1.8.8, 2025.08.05
+ added: ObservableList.SetFromRange
+ added param: BaseList.Load(Optional doClear As Boolean = False)
+ added param: BaseList.Import(jsonContent As String, Optional doClear As Boolean = False) As Boolean
+
+# version 1.8.6, 2025.03.09
+ fix: DelayedSave crashes without SetDelay
+ added: SetDelay(seconds)
+
+# version 1.8.3, 2025.02.27
+ fix: (List|Dict).Save, also saving empty file
+
 # version 1.7, 2024.09.13
  BaseStruct now implements INotifyPropertyChanged and INotifyPropertyChanging, and two new helper methods: .NotifyPropChange(propname), .NotifyPropChanging(propname)
 

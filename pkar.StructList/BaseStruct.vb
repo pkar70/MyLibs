@@ -162,7 +162,22 @@ Public MustInherit Class BaseStruct
         RaiseEvent PropertyChanging(Me, evChProp)
     End Sub
 
+    'Public Sub AddNotifiers()
+    '    Dim oTypek As Type = Me.GetType
+    '    For Each oProp As PropertyInfo In oTypek.GetRuntimeProperties
+    '        If Not oProp.CanWrite Then Continue For
 
+    '        oProp.SetMethod.CreateDelegate(GetType(Action(Of Object)), Me)
+
+
+    '        Dim oAttr As PropertyChangedAttribute = oProp.GetCustomAttribute(Of PropertyChangedAttribute)()
+    '        If oAttr IsNot Nothing Then
+    '            Dim sName As String = oAttr.Name
+    '            If sName Is Nothing Then sName = oProp.Name
+    '            AddHandler oProp.SetMethod.CreateDelegate(GetType(Action(Of Object)), Me), AddressOf NotifyPropChange(sName)
+    '        End If
+    '    Next
+    'End Sub
 
 #End Region
 

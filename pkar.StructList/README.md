@@ -46,8 +46,8 @@ Also, BaseStruct implements INotifyPropertyChanged and INotifyPropertyChanging, 
 
  Most of these methods throws exception if called in memory-only List.
 
-    Overridable Function Load() As Boolean
-    Overridable Function Import(string) As Boolean // since 1.2.0, can be used in memory-only list
+    Overridable Function Load(Optional doClear As Boolean = False) As Boolean   // param since 1.8.8
+    Overridable Function Import(string,Optional doClear As Boolean = False) As Boolean // since 1.2.0, can be used in memory-only list, param doClear since 1.8.8
     Overridable Function Save(Optional bIgnoreNulls As Boolean = False) As Boolean
     Function GetFileDate() As Date
     Function IsObsolete(iDays As Integer)   // since 1.5.0: for memory-only lists, always returns false
@@ -59,6 +59,7 @@ Also, BaseStruct implements INotifyPropertyChanged and INotifyPropertyChanging, 
  Sometimes list is backed by SSD storage - so we can group together many changes and save only when really needed. Behaviour can be controlled using two methods: first, save is done after defined number of calls to DelayedSave; second, save is done after defined TimeSpan after last change. Functionality added in 1.8 version.
 
     Sub SetDelay(count As UInt16, time As TimeSpan) // save current list (if IsDirty), and set both counter and timespan
+    Sub SetDelay(count As UInt16, seconds As Integer) // since 1.8.5
     Sub DelayedSave(Optional force As Boolean = False) // mark as dirty, and wait for saving
 
 
@@ -115,6 +116,7 @@ Also, BaseStruct implements INotifyPropertyChanged and INotifyPropertyChanging, 
 Sometimes list is backed by SSD storage - so we can group together many changes and save only when really needed. Behaviour can be controlled using two methods: first, save is done after defined number of calls to DelayedSave; second, save is done after defined TimeSpan after last change. Functionality added in 1.8 version.
 
     Sub SetDelay(count As UInt16, time As TimeSpan) // save current list (if IsDirty), and set both counter and timespan
+    Sub SetDelay(count As UInt16, seconds As Integer) // since 1.8.5
     Sub DelayedSave(Optional force As Boolean = False) // mark as dirty, and wait for saving
 
 
@@ -159,6 +161,7 @@ Also, not every method of List manipulation is monitored.
     RemoveRange(index As Int32, count As Int32)
     Reverse()
     Reverse(index As Int32, count As Int32)
+    SetFromRange(collection As IEnumerable(Of TYP))     // since 1.8.8
     Sort()
     Sort(compar As Comparison(Of TYP))
     Sort(compar As IComparer(Of TYP))
