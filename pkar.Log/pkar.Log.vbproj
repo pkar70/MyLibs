@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>pkar</RootNamespace>
+	  <TargetFramework>netstandard1.4</TargetFramework>
+	  <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <Title>Event logging, using stack depth</Title>
+    <Authors>pkar</Authors>
+    <Company>none</Company>
+    <Copyright>Piotr Karocki</Copyright>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/pkar70/MyLibs/tree/master/</RepositoryUrl>
+    <IncludeSymbols>True</IncludeSymbols>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <Description>Another way of code event logging - dedicated for runtime log lifetime, and uses call stack depth to filter events</Description>
+    <Version>1.2.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="pkar.DotNetExts" Version="1.2.10" />
+    <PackageReference Include="pkar.NetConfigs" Version="1.0.9" />
+    <PackageReference Include="pkar.StructList" Version="1.8.7" />
+  </ItemGroup>
+
+</Project>
