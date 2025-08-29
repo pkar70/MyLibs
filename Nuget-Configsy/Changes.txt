@@ -1,4 +1,9 @@
-﻿vx.0.7
+﻿
+v.x.0.10
+* ToggleSettingsBool
+* AddSettings[Long|Int]
+
+v.x.0.7
 * IsSettingsDateOlder(sName As String, howOld As TimeSpan) As Boolean
 
 v2.0.4

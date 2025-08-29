@@ -16,9 +16,9 @@
   <RepositoryType></RepositoryType>
   <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
   <IncludeSymbols>True</IncludeSymbols>
-  <Version>2.0.1</Version>
+  <Version>2.0.2</Version>
   <PackageProjectUrl>https://github.com/pkar70/MyLibs/pkar.WPF.Configs</PackageProjectUrl>
-  <PackageReleaseNotes>initial release</PackageReleaseNotes>
+  <PackageReleaseNotes>bump NetConfigs version to .8</PackageReleaseNotes>
   <RepositoryUrl>https://github.com/pkar70/MyLibs/tree/master/pkar.WPF.Configs</RepositoryUrl>
   </PropertyGroup>
 
@@ -39,7 +39,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="pkar.NetConfigs" Version="2.0.5" />
+    <PackageReference Include="pkar.NetConfigs" Version="2.0.8" />
   </ItemGroup>
 
   <ItemGroup>

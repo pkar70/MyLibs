@@ -185,13 +185,13 @@ Public Module GetSet
     ''' <param name="sName">name of variable</param>
     ''' <param name="value">string to be appended</param>
     ''' <param name="bRoam">True if roaming, False if local</param>
-    Public Sub AppendSettingsString(sName As String, value As String, Optional bRoam As Boolean = False)
+    Public Function AppendSettingsString(sName As String, value As String, Optional bRoam As Boolean = False) As String
         SettingsCheckInit()
 
-        Dim prevValue As String = GetSettingsString(sName, "")
-        SetSettingsString(sName, prevValue & value)
-    End Sub
-
+        Dim newValue As String = GetSettingsString(sName, "") & value
+        SetSettingsString(sName, newValue)
+        Return newValue
+    End Function
 
 
     ''' <summary>
@@ -204,6 +204,21 @@ Public Module GetSet
         SetSettingsString(sName, value.ToString(System.Globalization.CultureInfo.InvariantCulture), bRoam)
     End Sub
 
+
+    ''' <summary>
+    ''' set variable sName to its current value + delta, Roam or local; returns new value.
+    ''' </summary>
+    ''' <param name="sName">name of variable</param>
+    ''' <param name="delta">how big change in variable value should be</param>
+    ''' <param name="bRoam">True if roaming, False if local</param>
+    Public Function AddSettingsInt(sName As String, delta As Integer, Optional iDefault As Integer = 0, Optional bRoam As Boolean = False) As Integer
+        Dim newValue As Integer = GetSettingsInt(sName, iDefault) + delta
+        SetSettingsInt(sName, newValue, bRoam)
+
+        Return newValue
+    End Function
+
+
     ''' <summary>
     ''' set variable sName to value, Roam or local
     ''' </summary>
@@ -215,6 +230,19 @@ Public Module GetSet
     End Sub
 
     ''' <summary>
+    ''' toggles variable sName, Roam or local; returning NEW value
+    ''' </summary>
+    ''' <param name="sName">name of variable</param>
+    ''' <param name="value">new value</param>
+    ''' <param name="bRoam">True if roaming, False if local</param>
+    Public Function ToggleSettingsBool(sName As String, value As Boolean, Optional bRoam As Boolean = False) As Boolean
+        Dim newValue As Boolean = Not GetSettingsString(sName)
+        SetSettingsString(sName, newValue, bRoam)
+        Return newValue
+    End Function
+
+
+    ''' <summary>
     ''' set variable sName to value, Roam or local
     ''' </summary>
     ''' <param name="sName">name of variable</param>
@@ -223,6 +251,21 @@ Public Module GetSet
     Public Sub SetSettingsLong(sName As String, value As Long, Optional bRoam As Boolean = False)
         SetSettingsString(sName, value.ToString(System.Globalization.CultureInfo.InvariantCulture), bRoam)
     End Sub
+
+    ''' <summary>
+    ''' set variable sName to its current value + delta, Roam or local; returns new value.
+    ''' </summary>
+    ''' <param name="sName">name of variable</param>
+    ''' <param name="delta">how big change in variable value should be</param>
+    ''' <param name="bRoam">True if roaming, False if local</param>
+    Public Function AddSettingsLong(sName As String, delta As Long, Optional iDefault As Long = 0, Optional bRoam As Boolean = False) As Long
+        Dim newValue As Long = GetSettingsInt(sName, iDefault) + delta
+        SetSettingsLong(sName, newValue, bRoam)
+
+        Return newValue
+    End Function
+
+
 
     ''' <summary>
     ''' set variable sName to value, Roam or local

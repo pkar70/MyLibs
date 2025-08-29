@@ -111,7 +111,10 @@ It can use three JSON sources:
 
 ## helper functions    
     Function IsSettingsDateOlder(sName As String, howOld As TimeSpan) As Boolean // since x.0.5
-    Sub AppendSettingsString(sName As String, value As String, Optional bRoam As Boolean = False) // since x.0.8
+    Function AppendSettingsString(sName As String, value As String, Optional bRoam As Boolean = False) // since x.0.10
+    Function ToggleSettingsBool(sName As String, Optional bRoam As Boolean = False) // since x.0.10
+    Function AddSettingsInt(sName As String, delta As Integer, Optional iDefault As Integer = 0, Optional bRoam As Boolean = False) // since x.0.10
+    Function AddSettingsLong(sName As String, delta As Long, Optional iDefault As Long = 0, Optional bRoam As Boolean = False) // since x.0.10
 
 # providers
 

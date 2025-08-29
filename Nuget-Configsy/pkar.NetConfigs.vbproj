@@ -14,8 +14,8 @@
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <IncludeSymbols>True</IncludeSymbols>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Version>1.0.9</Version>
-    <PackageReleaseNotes>AppendSettingsString</PackageReleaseNotes>
+    <Version>1.0.10</Version>
+    <PackageReleaseNotes>ToggleSettingsBool, AddSettings[Long|Int]</PackageReleaseNotes>
 	  <GenerateDocumentationFile>True</GenerateDocumentationFile>
 	  <PackageId>pkar.$(AssemblyName)</PackageId>
   </PropertyGroup>
