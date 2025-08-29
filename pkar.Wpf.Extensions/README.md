@@ -85,6 +85,17 @@ This Nuget contains extensions of WPF classes (similar to pkar.Uwp.Extensions)
     Page.ProgRingSetVal(dValue As Double)
     Page.ProgRingInc()
 
+
+### Application
+    
+
+    Application.IsAnotherInstanceRunning As Boolean // since 2.0.18
+
+
+### Window
+    
+    Window.ForceSingleInstance As Boolean // check if single instance, if not - ask if should continue, since 2.0.18
+
 ## others
 
     String.SendToClipboard
