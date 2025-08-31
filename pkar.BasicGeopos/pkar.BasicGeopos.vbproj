@@ -10,7 +10,7 @@
     <Description>.Net helpers for geolocation, to be used in plain .Net, without using UWP or MAUI</Description>
     <Copyright>Piotr Karocki</Copyright>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/pkar70/MyLibs/tree/master/Nuget-GeoPos</RepositoryUrl>
+    <RepositoryUrl>https://github.com/pkar70/MyLibs/tree/master/pkar.BasicGeopos</RepositoryUrl>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <IncludeSymbols>True</IncludeSymbols>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
