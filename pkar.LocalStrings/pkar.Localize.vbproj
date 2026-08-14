@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <RootNamespace>pkar</RootNamespace>
-    <TargetFramework>netstandard1.4</TargetFramework>
-    <Version>1.0.2</Version>
+    <TargetFrameworks>netstandard1.4;netstandard2.0</TargetFrameworks>
+    <Version>3.1.1</Version>
     <Authors>pkar</Authors>
     <Company>none</Company>
     <Description>Library for localizing UI strings</Description>
@@ -15,11 +15,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="pkar.DotNetExts" Version="1.2.5" />
+    <PackageReference Include="pkar.DotNetExts" Version="3.2.11" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="README.md">
+    <None Include="README.md">
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>

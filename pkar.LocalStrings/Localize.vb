@@ -1,4 +1,5 @@
 
+Imports System.Globalization
 Imports System.Reflection
 Imports pkar.DotNetExtensions
 
@@ -11,6 +12,19 @@ Public Class Localize
     Private Shared _defaultResMan As ResManLang
     Private Shared _resmanStack As ResManLang
 
+    Private Shared _ConfigMode As ConfigMode = ConfigMode.Uninitialized
+
+    ''' <summary>
+    ''' Return type of initialization of library (by app, by auto-guess mechanism, etc.)
+    ''' </summary>
+    Public ReadOnly Property ConfigMode As ConfigMode
+        Get
+            Return _ConfigMode
+        End Get
+    End Property
+
+
+
     ''' <summary>
     ''' initializes library
     ''' </summary>
@@ -22,12 +36,104 @@ Public Class Localize
         _fallbackReplace = fallbackReplacePrefix
     End Sub
 
+
+#If NETSTANDARD2_0_OR_GREATER OrElse NET7_0_OR_GREATER Then
+
+#If NET7_0_OR_GREATER Then
+    ''' <summary>
+    ''' Fill ResMan list using reflection, by searching for classes named Resource_XX (where XX is language code) and their ResourceManager property. Note: if you have more than one assembly with such resource files, you may have to call this method manually to fill resman list, because some assemblies may be loaded after library initialization.
+    ''' </summary>
+    <System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("For Trim, reflection used to find IniLikeDefaults")>
+    <System.Diagnostics.CodeAnalysis.RequiresDynamicCode("For AOT, reflection used to find IniLikeDefaults")>
+    Public Shared Sub InitUsingReflection()
+#Else
+    ''' <summary>
+    ''' Fill ResMan list using reflection, by searching for classes named Resource_XX (where XX is language code) and their ResourceManager property. Note: if you have more than one assembly with such resource files, you may have to call this method manually to fill resman list, because some assemblies may be loaded after library initialization.
+    ''' </summary>
+    Public Shared Sub InitUsingReflection()
+#End If
+        Try
+            Dim asm As Assembly = System.Reflection.Assembly.GetEntryAssembly()
+            If asm Is Nothing Then Return
+
+            If TryInitFromAssembly(asm) Then Return
+
+            For Each subasm As AssemblyName In asm.GetReferencedAssemblies
+                If subasm.Name.ToLowerInvariant.StartsWith("vblib") Then
+                    Try
+                        asm = Assembly.Load(subasm)
+                    Catch ex As Exception
+                        Continue For
+                    End Try
+                    If TryInitFromAssembly(asm) Then Return
+                End If
+            Next
+
+        Catch ex As Exception
+            ' W UWP mo¿e wyst¹piæ optymalizacja lub brak assembly
+            Debug.WriteLine("TryFindIniContentByReflection: " & ex.Message)
+        End Try
+
+    End Sub
+
+    ''' <summary>
+    ''' spróbuj wczytaæ ResourceManager z podanego asm
+    ''' </summary>
+    ''' <returns>TRUE: znalaz³ i zainicjowa³, FALSE: szukajcie dalej</returns>
+    Private Shared Function TryInitFromAssembly(asm As Assembly) As Boolean
+
+        Dim types As Type()
+
+        Try
+            types = asm.GetTypes()
+        Catch
+            Return False
+        End Try
+
+        For Each t In types
+            If t.Name.NotStartsWithCI("Resource_") Then Continue For
+
+            ' Szukamy w³aœciwoœci ResourceManager, nawet jeœli klasa jest Friend
+            Dim rmProp = t.GetProperty("ResourceManager",
+                                       BindingFlags.NonPublic Or BindingFlags.Public Or BindingFlags.Static)
+
+            If rmProp Is Nothing Then Continue For
+
+            Dim rm = TryCast(rmProp.GetValue(Nothing), Resources.ResourceManager)
+            If rm Is Nothing Then Continue For
+
+            ' Wyci¹gamy kod jêzyka z nazwy klasy
+            Dim lang = t.Name.Substring("Resource_".Length).ToLowerInvariant()
+
+            AddResMan(lang, rm)
+        Next
+
+        _ConfigMode = ConfigMode.AutoInit
+        Return True
+    End Function
+
+
+#End If
+
+
     ''' <summary>
     ''' Check how many resman we have
     ''' </summary>
     ''' <returns>Number of resmans in internal list</returns>
     Public Shared Function GetResManCount() As Integer
         Return _ResManLangList.Count
+    End Function
+
+    ''' <summary>
+    ''' Returns known languages list, since 3.1.0
+    ''' </summary>
+    ''' <returns></returns>
+    Public Shared Function GetLangsList() As List(Of String)
+        Dim res As New List(Of String)
+        For Each oResMan As ResManLang In _ResManLangList
+            res.Add(oResMan.lang)
+        Next
+        Return res
     End Function
 
     ''' <summary>
@@ -46,6 +152,7 @@ Public Class Localize
         Dim oNew As New ResManLang(lang, resman)
         _ResManLangList.Add(oNew)
         If IsDefault Then _defaultResMan = oNew
+        _ConfigMode = ConfigMode.AppInit
     End Sub
 
     ''' <summary>
@@ -114,7 +221,15 @@ Public Class Localize
 
     Private Shared Sub EnsureInit()
         If _currResMan IsNot Nothing Then Return
+
+#If NETSTANDARD2_0_OR_GREATER Then
+        ' w wersji .Net Std 2.0 mo¿emy spróbowaæ zainicjalizowaæ siê z Reflection
+        InitUsingReflection()
+        _defaultResMan = _ResManLangList.FirstOrDefault()
+        SelectCurrentLang()
+#Else
         _currResMan = _defaultResMan
+#End If
     End Sub
 
 
@@ -206,6 +321,8 @@ Public Class Localize
 
     End Sub
 
+
+
     Protected Class ResManLang
         Public Property lang As String
         Public Property resman As Resources.ResourceManager
@@ -215,6 +332,12 @@ Public Class Localize
         End Sub
     End Class
 
+
 End Class
 
+Public Enum ConfigMode
+    Uninitialized
+    AutoInit
+    AppInit
+End Enum
 
