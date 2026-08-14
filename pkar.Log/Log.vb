@@ -1,6 +1,8 @@
 
 ' w odró¿nieniu od datalog, które jest wysy³ane do pliku na wieczne pamiêtanie, ten jest ograniczony do instacyjnego
 
+Imports System.Reflection
+
 Public Class Log
 
     Private Shared _logData As New BaseList(Of LogEntry)(Nothing)
@@ -127,6 +129,14 @@ Public Class Log
     Public Shared Sub Append(strukt As BaseStruct)
         Append(strukt.DumpAsJSON)
     End Sub
+
+    ''' <summary>
+    ''' Append a BaseStruct to the log as a JSON string.
+    ''' </summary>
+    Public Shared Sub Append(sTxt As String, strukt As BaseStruct)
+        Append(sTxt & vbCrLf & strukt.DumpAsJSON)
+    End Sub
+
 
     ''' <summary>
     ''' Append Exception to the log.
@@ -366,6 +376,98 @@ Public Class Log
         End If
         CrashMessageAdd(sTxt, CrashMessageGetStackMessage(ex, bWithStack))
     End Sub
+
+
+#End Region
+
+#Region "dump asembly i metody"
+
+#If NETSTANDARD2_0_OR_GREATER Then
+
+    ''' <summary>
+    ''' Force load of all assemblies (works only in WPF/MAUI/WinUI3/Uno desktop)
+    ''' </summary>
+    Public Sub ForceLoadAssemblies()
+
+        Dim asm = Reflection.Assembly.GetEntryAssembly()
+
+        If asm Is Nothing Then
+            asm = Reflection.Assembly.GetExecutingAssembly()
+        End If
+
+        For Each ref In asm.GetReferencedAssemblies()
+            Assembly.Load(ref)
+        Next
+
+        'For Each file In IO.Directory.GetFiles(AppContext.BaseDirectory, "*.dll")
+        '    Try
+        '        Assembly.LoadFrom(file)
+        '    Catch
+        '        ' pomiñ b³êdy
+        '    End Try
+        'Next
+    End Sub
+
+
+    ''' <summary>
+    ''' Dump all assemblies and methods within all non-system libraries. Can be long. But beware - .Net is lazy in loading assemblies, so call too early doesn't return really all assemblies.
+    ''' <paramref name="full"/>if FALSE, only assemblies and types within it, if TRUE, also fields/interfaces/methods inside type
+    ''' </summary>
+    Public Function DumpModules(DumpInsideType As Boolean) As String
+
+        Dim ret As String = "Dump modu³ów: "
+
+        For Each asmbl In AppDomain.CurrentDomain.GetAssemblies()
+            ret &= "  assembly: " & asmbl.GetName.ToString & vbCrLf
+            If DumpModulesTylkoName(asmbl) Then Continue For
+
+            For Each t In asmbl.GetExportedTypes() ' uwaga: .Net Std 1.5 dopiero!
+                'If Not t.IsSealed Then Continue For ' bez mo¿liwoœci dziedziczenia, ale dlaczego to mia³oby byc wa¿ne to nie wiem
+                'If Not t.IsAbstract Then Continue For ' ponoæ static s¹ Abstract, ale to coœ nie pasuje...
+                ' static class / module
+
+                ret &= "    typek: " & t.FullName & vbCrLf
+
+                If Not DumpInsideType Then Continue For
+
+                'For Each enm As String In t.GetEnumNames
+                '    ret &= "      enum: " & enm & vbCrLf
+                'Next
+
+                For Each fld As FieldInfo In t.GetFields
+                    ret &= "      fld: " & fld.Name & vbCrLf
+                Next
+
+                For Each intf As Type In t.GetInterfaces
+                    ret &= "      intf: " & intf.Name & vbCrLf
+                Next
+
+                For Each mtd In t.GetMethods() ' BindingFlags.Public
+                    ret &= "      mtd: " & mtd.ToString & vbCrLf
+                Next
+            Next
+        Next
+
+        Return ret
+
+    End Function
+
+    Private Function DumpModulesTylkoName(asmbl As Assembly) As Boolean
+        ' asmname: PresentationFramework.Aero2, Version = 8.0.0.0, Culture = neutral, PublicKeyToken = 31bf3856ad364e35
+        Dim asmname As String = asmbl.GetName.ToString
+        If asmname.StartsWith("System") Then Return True
+        If asmname.StartsWith("Microsoft") Then Return True
+        If asmname.StartsWith("PresentationFramework") Then Return True
+
+        Dim iInd As Integer = asmname.IndexOf(",")
+        If iInd > 0 Then asmname = asmname.Substring(0, iInd)
+
+        Dim filtr As String = "|WindowsBase|netstandard|PresentationCore|DirectWriteForwarder|UIAutomationTypes|UIAutomationProvider|"
+        Return filtr.Contains("|" & asmname & "|")
+
+    End Function
+#End If
+
 
 
 #End Region

@@ -87,6 +87,12 @@ Designed to be used as singleton, i.e. all methods are static/shared.
     Public Shared Sub Append(strukt As BaseStruct)
 
     ''' <summary>
+    ''' Append a BaseStruct to the log as a JSON string.
+    ''' </summary>
+    Public Shared Sub Append(sTxt As String, strukt As BaseStruct) // since 1.3.1
+
+
+    ''' <summary>
     ''' Append Exception to the log.
     ''' This will include the exception message and optionally the stack trace.
     ''' </summary>

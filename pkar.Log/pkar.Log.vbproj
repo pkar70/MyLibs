@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <RootNamespace>pkar</RootNamespace>
-	  <TargetFramework>netstandard1.4</TargetFramework>
+	  <TargetFrameworks>netstandard1.4;netstandard2.0</TargetFrameworks>
 	  <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <Title>Event logging, using stack depth</Title>
     <Authors>pkar</Authors>
@@ -13,7 +13,7 @@
     <IncludeSymbols>True</IncludeSymbols>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <Description>Another way of code event logging - dedicated for runtime log lifetime, and uses call stack depth to filter events</Description>
-    <Version>1.2.0</Version>
+    <Version>3.0.36</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,9 +24,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="pkar.DotNetExts" Version="1.2.10" />
-    <PackageReference Include="pkar.NetConfigs" Version="1.0.9" />
-    <PackageReference Include="pkar.StructList" Version="1.8.7" />
+    <PackageReference Include="pkar.DotNetExts" Version="3.2.12" />
+    <PackageReference Include="pkar.NetConfigs" Version="3.0.26" />
+    <PackageReference Include="pkar.StructList" Version="1.9.9" />
   </ItemGroup>
 
 </Project>
