@@ -178,6 +178,7 @@ Partial Public Module DotNetExtensions
         Return baseString.Equals(value, StringComparison.InvariantCultureIgnoreCase)
     End Function
 
+
 #End Region
 
 #Region "CSAS"
@@ -217,8 +218,46 @@ Partial Public Module DotNetExtensions
     ''' <returns>TRUE if string ends with value</returns>
     <Runtime.CompilerServices.Extension()>
     Public Function EqualsCSAS(ByVal baseString As String, value As String) As Boolean
-        Return baseString.Normalize(Text.NormalizationForm.FormKD).Equals(value.Normalize(Text.NormalizationForm.FormKD), StringComparison.Ordinal)
+        Return Not baseString.Normalize(Text.NormalizationForm.FormKD).Equals(value.Normalize(Text.NormalizationForm.FormKD), StringComparison.Ordinal)
     End Function
+
+    ''' <summary>
+    ''' wrapper for string.contains, but after Normalization
+    ''' </summary>
+    ''' <returns>TRUE if value is empty or is inside baseString</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotContainsCSAS(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.ContainsCSAS(value)
+    End Function
+
+    ''' <summary>
+    ''' wrapper for string.startswith with StringComparison.Ordinal, but after Normalization
+    ''' </summary>
+    ''' <returns>TRUE if string starts with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotStartsWithCSAS(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.StartsWithCSAS(value)
+    End Function
+
+    ''' <summary>
+    ''' Simple wrapper for string.EndsWith with StringComparison.Ordinal, but after Normalization
+    ''' </summary>
+    ''' <returns>TRUE if string ends with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotEndsWithCSAS(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.EndsWithCSAS(value)
+    End Function
+
+    ''' <summary>
+    ''' Simple wrapper for string.Equals with StringComparison.Ordinal, but after Normalization
+    ''' </summary>
+    ''' <returns>TRUE if string ends with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotEqualsCSAS(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.EqualsCSAS(value)
+    End Function
+
+
 
 #End Region
 
@@ -262,6 +301,44 @@ Partial Public Module DotNetExtensions
         Return baseString.Normalize(Text.NormalizationForm.FormKD).Equals(value.Normalize(Text.NormalizationForm.FormKD), StringComparison.OrdinalIgnoreCase)
     End Function
 
+
+    ''' <summary>
+    ''' wrapper for string.contains, but after ToLowerInvariant and Normalization
+    ''' </summary>
+    ''' <returns>TRUE if value is empty or is inside baseString</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotContainsCIAS(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.ContainsCIAS(value)
+    End Function
+
+    ''' <summary>
+    ''' wrapper for string.startswith with StringComparison.OrdinalIgnoreCase, but after Normalization
+    ''' </summary>
+    ''' <returns>TRUE if string starts with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotStartsWithCIAS(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.StartsWithCIAS(value)
+    End Function
+
+    ''' <summary>
+    ''' Simple wrapper for string.EndsWith with StringComparison.OrdinalIgnoreCase, but after Normalization
+    ''' </summary>
+    ''' <returns>TRUE if string ends with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotEndsWithCIAS(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.EndsWithCIAS(value)
+    End Function
+
+    ''' <summary>
+    ''' Simple wrapper for string.Equals with StringComparison.OrdinalIgnoreCase, but after Normalization
+    ''' </summary>
+    ''' <returns>TRUE if string ends with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotEqualsCIAS(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.EqualsCIAS(value)
+    End Function
+
+
 #End Region
 
 #Region "CIAI"
@@ -304,6 +381,43 @@ Partial Public Module DotNetExtensions
         Return baseString.Equals(value, StringComparison.InvariantCultureIgnoreCase)
     End Function
 
+    ''' <summary>
+    ''' wrapper for string.contains, but after ToLowerInvariant and DropAccents
+    ''' </summary>
+    ''' <returns>TRUE if value is empty or is inside baseString</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotContainsCIAI(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.ContainsCIAI(value)
+    End Function
+
+    ''' <summary>
+    ''' wrapper for string.startswith with StringComparison.InvariantCultureIgnoreCase
+    ''' </summary>
+    ''' <returns>TRUE if string starts with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotStartsWithCIAI(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.StartsWithCIAI(value)
+    End Function
+
+    ''' <summary>
+    ''' Simple wrapper for string.EndsWith with StringComparison.InvariantCultureIgnoreCase
+    ''' </summary>
+    ''' <returns>TRUE if string ends with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotEndsWithCIAI(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.EndsWithCIAI(value)
+    End Function
+
+    ''' <summary>
+    ''' Simple wrapper for string.Equals with StringComparison.InvariantCultureIgnoreCase
+    ''' </summary>
+    ''' <returns>TRUE if string ends with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotEqualsCIAI(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.EqualsCIAI(value)
+    End Function
+
+
 #End Region
 
 #Region "CSAI"
@@ -345,6 +459,43 @@ Partial Public Module DotNetExtensions
     Public Function EqualsCSAI(ByVal baseString As String, value As String) As Boolean
         Return baseString.Equals(value, StringComparison.InvariantCulture)
     End Function
+
+    ''' <summary>
+    ''' wrapper for string.contains, but after DropAccents
+    ''' </summary>
+    ''' <returns>TRUE if value is empty or is inside baseString</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotContainsCSAI(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.ContainsCSAI(value.DropAccents)
+    End Function
+
+    ''' <summary>
+    ''' wrapper for string.startswith with StringComparison.InvariantCulture
+    ''' </summary>
+    ''' <returns>TRUE if string starts with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotStartsWithCSAI(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.StartsWithCSAI(value)
+    End Function
+
+    ''' <summary>
+    ''' Simple wrapper for string.EndsWith with StringComparison.InvariantCulture
+    ''' </summary>
+    ''' <returns>TRUE if string ends with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotEndsWithCSAI(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.EndsWithCSAI(value)
+    End Function
+
+    ''' <summary>
+    ''' Simple wrapper for string.Equals with StringComparison.InvariantCulture
+    ''' </summary>
+    ''' <returns>TRUE if string ends with value</returns>
+    <Runtime.CompilerServices.Extension()>
+    Public Function NotEqualsCSAI(ByVal baseString As String, value As String) As Boolean
+        Return Not baseString.EqualsCSAI(value)
+    End Function
+
 
 #End Region
 
@@ -892,6 +1043,22 @@ Partial Public Module DotNetExtensions
     Public Function IsUpperInvariant(ByVal basestring As String) As Boolean
         Return (basestring = basestring.ToUpperInvariant)
     End Function
+
+    ''' <summary>
+    ''' return number of occurences of given substring in a string
+    ''' </summary>
+    <Runtime.CompilerServices.Extension()>
+    Public Function CountOccurences(ByVal basestring As String, substring As String) As Integer
+        Dim iCount As Integer = 0
+        Dim iInd As Integer = basestring.IndexOf(substring)
+        While iInd >= 0
+            iCount += 1
+            iInd = basestring.IndexOf(substring, iInd + substring.Length)
+        End While
+        Return iCount
+    End Function
+
+
 
 #Region "converters"
 

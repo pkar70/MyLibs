@@ -2,3 +2,5 @@
 SetSettingsDate - parametr "noSeconds"
 
 HttpPageAsync jako Uri.GetPageAsync ?
+
+Uri.GetChkSum

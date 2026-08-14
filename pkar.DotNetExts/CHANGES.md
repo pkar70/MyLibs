@@ -1,4 +1,11 @@
-﻿# version x.2.10
+﻿# version 3.2.12
+* String.CountOccurences
+
+# version 3.2.11
+* String.Not(Contains|EndsWith|StartsWith|Equals][CIAS|CSAS|CIAI]
+* one multitarget Nuget for .Net Standard 1.4 and 2.0
+
+# version x.2.10
 * Long.ToStringISObinarySufix, ToStringISOsufix
 
 # version x.2.9

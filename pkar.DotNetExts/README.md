@@ -3,6 +3,9 @@ This Nuget contains several extensions to .Net types, that I use in many of my p
 There are two branches:
 * v1, for .Net Standard 1.4 (working also in UWP apps for phones)
 * v2, for .Net Standard 2.0 (if you can afford dropping support for phones, or if you use trick from https://gist.github.com/WamWooWam/e72e5137606f7c59ed657db6587cd5e8 - checked with 15063, Lumia 532)
+* v3, is both branches in one package, with multi-targeting for .Net Standard 1.4 and 2.0.
+
+
 
 If some extension is added in v1.x.y, then it would be present also in v2.x.y (not in e.g. 2.0.0)
 
@@ -48,6 +51,7 @@ If some extension is added in v1.x.y, then it would be present also in v2.x.y (n
     String.EndsWithCI     // since x.2.3
     String.EqualsCI       // since x.2.3
 
+
     // same as SQL: case sensitive, accent sensitive; uses Normalization KFD form
     String.ContainsCSAS     // since 2.2.3
     String.StartsWithCSAS   // since 2.2.3
@@ -80,6 +84,25 @@ If some extension is added in v1.x.y, then it would be present also in v2.x.y (n
     String.NotEndsWith
     String.NotEqualsCI
     String.NotEquals
+
+    // similar macros, since 3.2.11 - only for .Net Standard 2.0 target
+    String.NotContainsCSAS
+    String.NotStartsWithCSAS
+    String.NotEndsWithCSAS
+    String.NotEqualsCSAS
+    String.NotContainsCIAS
+    String.NotStartsWithCIAS
+    String.NotEndsWithCIAS 
+    String.NotEqualsCIAS   
+    String.NotContainsCSAI 
+    String.NotStartsWithCSAI
+    String.NotEndsWithCSAI
+    String.NotEqualsCSAI
+    String.NotContainsCIAI
+    String.NotStartsWithCIAI
+    String.NotEndsWithCIAI
+    String.NotEqualsCIAI
+
 
     // parse "macros" to make some expressions more readable, since x.2.7
 
