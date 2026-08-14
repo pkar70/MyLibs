@@ -3,9 +3,12 @@
 ''' simple "database class", using dictionary JSON file
 ''' </summary>
 Public Class BaseDict(Of TKEY, TVALUE)
+    Implements IDisposable
+
     Protected _dict As Dictionary(Of TKEY, TVALUE)
     Private ReadOnly _filename As String
     Private _copyFilename As String
+    Private _fileDateOnRead As Date
 
     ''' <summary>
     ''' If TRUE, .Save makes .bak file with previous state
@@ -75,6 +78,8 @@ Public Class BaseDict(Of TKEY, TVALUE)
             Return False
         End If
 
+        _fileDateOnRead = GetFileDate()
+
         If Import(sTxt) Then Return True
         ' if we simply Append to file, it can have last "]" missing, so we try adding it
         Return Import(sTxt & "]")
@@ -120,7 +125,7 @@ Public Class BaseDict(Of TKEY, TVALUE)
     ''' <returns></returns>
     Public Function LoadItem(sJSON As String) As KeyValuePair(Of TKEY, TVALUE)
         Try
-            Return Newtonsoft.Json.JsonConvert.DeserializeObject(sJSON, GetType(KeyValuePair(Of TKEY, TVALUE)))
+            Return Newtonsoft.Json.JsonConvert.DeserializeObject(Of KeyValuePair(Of TKEY, TVALUE))(sJSON)
         Catch ex As Exception
             Return Nothing
         End Try
@@ -166,6 +171,7 @@ Public Class BaseDict(Of TKEY, TVALUE)
 
         IO.File.WriteAllText(_filename, sTxt)
         TryMakeCopy()
+        _fileDateOnRead = Date.Now
 
         Return True
     End Function
@@ -200,6 +206,43 @@ Public Class BaseDict(Of TKEY, TVALUE)
             Return New Date(1970, 1, 1)
         End If
     End Function
+
+
+    ''' <summary>
+    ''' check if file was changed since last Load/Save
+    ''' </summary>
+    ''' <returns>TRUE if file was changed, FALSE if not, or list is not file backed
+    ''' </returns>
+    Public Function IsFileChangedSinceLoad() As Boolean
+        If _filename = "" Then Return False
+
+        If _fileDateOnRead = Date.MinValue Then Return False ' we didn't load it yet
+        Return GetFileDate() > _fileDateOnRead
+    End Function
+
+    ''' <summary>
+    ''' Check if file is older than given number of days; if list is not file backed returns false
+    ''' </summary>
+    Public Function IsFileOlderThanDays(days As Integer) As Boolean
+        If _filename = "" Then Return False
+        Return GetFileDate().AddDays(days) < Date.Now
+    End Function
+
+    ''' <summary>
+    ''' Check if file is read-only (not as file attribute, but if cannot be opened for write - so read-only network places are also handled)
+    ''' </summary>
+    ''' <returns></returns>
+    Public Function IsFileReadOnly() As Boolean
+        If _filename = "" Then Return False
+        Try
+            Using fs As IO.FileStream = IO.File.Open(_filename, IO.FileMode.Open, IO.FileAccess.ReadWrite)
+            End Using
+            Return False
+        Catch ex As Exception
+            Return True
+        End Try
+    End Function
+
 
     ''' <summary>
     ''' check if file last write was more than iDays  ago
@@ -362,6 +405,11 @@ Public Class BaseDict(Of TKEY, TVALUE)
     Public Function TryGetValue(key As TKEY, ByRef value As TVALUE) As Boolean
         Return _dict.TryGetValue(key, value)
     End Function
+
+    Public Sub Dispose() Implements IDisposable.Dispose
+        _SaveMetaDataTimer?.Dispose()
+        _SaveMetaDataTimer = Nothing
+    End Sub
 #End Region
 
 

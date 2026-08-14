@@ -7,9 +7,11 @@
 ''' <typeparam name="TYP">Type of elements</typeparam>
 Public Class BaseList(Of TYP)
     Inherits ObservableList(Of TYP)
+    Implements IDisposable
 
     Private ReadOnly _filename As String
     Private _copyFilename As String
+    Private _fileDateOnRead As Date
 
     ''' <summary>
     ''' If TRUE, .Save makes .bak file with previous state
@@ -95,6 +97,8 @@ Public Class BaseList(Of TYP)
             Return False
         End If
 
+        _fileDateOnRead = GetFileDate()
+
         If Import(sTxt, doClear) Then Return True
         ' if we simply Append to file, it can have last "]" missing, so we try adding it
         Return Import(sTxt & "]", doClear)
@@ -126,7 +130,7 @@ Public Class BaseList(Of TYP)
         Dim initMem As Long = GetKibibytes()
 
         Try
-            Dim lista As ObservableList(Of TYP) = Newtonsoft.Json.JsonConvert.DeserializeObject(jsonContent, GetType(ObservableList(Of TYP)))
+            Dim lista As ObservableList(Of TYP) = Newtonsoft.Json.JsonConvert.DeserializeObject(Of ObservableList(Of TYP))(jsonContent)
             If lista Is Nothing Then Return False
             If doClear Then Clear()
 
@@ -145,7 +149,7 @@ Public Class BaseList(Of TYP)
     ''' <returns></returns>
     Public Function LoadItem(sJSON As String) As TYP
         Try
-            Return Newtonsoft.Json.JsonConvert.DeserializeObject(sJSON, GetType(TYP))
+            Return Newtonsoft.Json.JsonConvert.DeserializeObject(Of TYP)(sJSON)
         Catch ex As Exception
             Return Nothing
         End Try
@@ -194,6 +198,8 @@ Public Class BaseList(Of TYP)
 
         IO.File.WriteAllText(_filename, sTxt)
         TryMakeCopy()
+        _fileDateOnRead = Date.Now
+
 
         Return True
     End Function
@@ -232,6 +238,42 @@ Public Class BaseList(Of TYP)
             Return New Date(1970, 1, 1)
         End If
     End Function
+
+    ''' <summary>
+    ''' check if file was changed since last Load/Save
+    ''' </summary>
+    ''' <returns>TRUE if file was changed, FALSE if not, or list is not file backed
+    ''' </returns>
+    Public Function IsFileChangedSinceLoad() As Boolean
+        If _filename = "" Then Return False
+
+        If _fileDateOnRead = Date.MinValue Then Return False ' we didn't load it yet
+        Return GetFileDate() > _fileDateOnRead
+    End Function
+
+    ''' <summary>
+    ''' Check if file is older than given number of days; if list is not file backed returns false
+    ''' </summary>
+    Public Function IsFileOlderThanDays(days As Integer) As Boolean
+        If _filename = "" Then Return False
+        Return GetFileDate().AddDays(days) < Date.Now
+    End Function
+
+    ''' <summary>
+    ''' Check if file is read-only (not as file attribute, but if cannot be opened for write - so read-only network places are also handled)
+    ''' </summary>
+    ''' <returns></returns>
+    Public Function IsFileReadOnly() As Boolean
+        If _filename = "" Then Return False
+        Try
+            Using fs As IO.FileStream = IO.File.Open(_filename, IO.FileMode.Open, IO.FileAccess.ReadWrite)
+            End Using
+            Return False
+        Catch ex As Exception
+            Return True
+        End Try
+    End Function
+
 
     ''' <summary>
     ''' check if file last write was more than days  ago; if list is not file backed returns false
@@ -340,6 +382,11 @@ Public Class BaseList(Of TYP)
         Save()
         _isDirty = False
         _CurrSaveMetaDataCounter = _SaveMetaDataAfterCount
+    End Sub
+
+    Public Sub Dispose() Implements IDisposable.Dispose
+        _SaveMetaDataTimer?.Dispose()
+        _SaveMetaDataTimer = Nothing
     End Sub
 
 #End Region

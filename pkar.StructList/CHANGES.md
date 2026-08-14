@@ -1,4 +1,17 @@
 ﻿
+# version 1.9.8, 2025.12.30
+ added: ObservableList.Insert, and small changes in CollectionChanged event raising (added index of new item)
+
+# version 1.9.7, 2025.11.20
+ fix: ValueWithHistory.hasHistory
+ change: ValueWithHistory.currvalue and .hasHistory are now read-only properties, not saved to JSON
+
+# version 1.9.1, 2025.10.03
+ added: (List|Dict).IsFileChangedSinceLoad(), (List|Dict).IsFileReadOnly(), ValueWithHistory.hasHistory
+
+# version 1.9.0, 2025.09.20
+ added: ValueWithHistory(Of T), ValueHistoryItem(Of T), StringWithHistory
+
 # version 1.8.8, 2025.08.05
  added: ObservableList.SetFromRange
  added param: BaseList.Load(Optional doClear As Boolean = False)

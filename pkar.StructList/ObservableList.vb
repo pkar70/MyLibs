@@ -13,13 +13,45 @@ Public Class ObservableList(Of TYP)
     Public Event CollectionChanged As NotifyCollectionChangedEventHandler Implements INotifyCollectionChanged.CollectionChanged
     Public Event PropertyChanged As PropertyChangedEventHandler Implements INotifyPropertyChanged.PropertyChanged
 
+
+    Private Sub OnPropertyChanged(propName As String)
+        RaiseEvent PropertyChanged(Me, New PropertyChangedEventArgs(propName))
+    End Sub
+
+
+    Private Sub RaiseAdd(item As TYP, index As Integer)
+        ' Najpierw zmiany atrybutów kolekcji, jak robi ObservableCollection
+        OnPropertyChanged("Count")
+        OnPropertyChanged("Item[]")
+        RaiseEvent CollectionChanged(Me,
+            New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, item, index))
+    End Sub
+
+
+    Private Sub RaiseRemove(item As TYP, index As Integer)
+        OnPropertyChanged("Count")
+        OnPropertyChanged("Item[]")
+        RaiseEvent CollectionChanged(Me,
+            New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, item, index))
+    End Sub
+
+
+    Private Sub RaiseReset()
+        OnPropertyChanged("Count")
+        OnPropertyChanged("Item[]")
+        RaiseEvent CollectionChanged(Me,
+            New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset))
+    End Sub
+
+
+
     ''' <summary>
     ''' Removes all elements from the list
     ''' </summary>
     Public Overloads Sub Clear()
         MyBase.Clear()
-
-        RaiseEvent CollectionChanged(Me, New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset))
+        RaiseReset()
+        'RaiseEvent CollectionChanged(Me, New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset))
     End Sub
 
     ''' <summary>
@@ -29,25 +61,40 @@ Public Class ObservableList(Of TYP)
     Public Overloads Sub Add(item As TYP)
         MyBase.Add(item)
 
-        Dim newItems As New List(Of TYP)
-        newItems.Add(item)
-        Dim eventArgs As New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, newItems)
-        RaiseEvent CollectionChanged(Me, eventArgs)
+        RaiseAdd(item, Me.Count - 1)
     End Sub
+
+
+    ''' <summary>
+    ''' Adds an object to the end of the list
+    ''' </summary>
+    ''' <param name="item">The object to be added to the end of the list. The value can be null for reference types.</param>
+    Public Overloads Sub Insert(index As Integer, item As TYP)
+        ' Insert: important index in event
+        MyBase.Insert(index, item)
+        RaiseAdd(item, index)
+    End Sub
+
+
 
     ''' <summary>
     ''' Adds the elements of the specified collection to the end of the list.
     ''' </summary>
     ''' <param name="collection">The collection whose elements should be added to the end of the list. The collection itself cannot be null, but it can contain elements that are null, if type T is a reference type.</param>
     Public Overloads Sub AddRange(collection As IEnumerable(Of TYP))
-        MyBase.AddRange(collection)
 
-        ' seems like only one item can be in modified items list (for data binding)
-        ' https://www.codeproject.com/Articles/1004644/ObservableCollection-Simply-Explained
-        For Each oItem As TYP In collection
-            Dim eventArgs As New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, collection)
-            RaiseEvent CollectionChanged(Me, eventArgs)
+        If collection Is Nothing Then Throw New ArgumentNullException(NameOf(collection))
+        ' aby każdy element był dodany osobno i wywoływał event, bo potrzebny jest index w evencie (wg chata)
+        For Each it In collection
+            Add(it)
         Next
+
+        '' seems like only one item can be in modified items list (for data binding)
+        '' https://www.codeproject.com/Articles/1004644/ObservableCollection-Simply-Explained
+        'For Each oItem As TYP In collection
+        '    Dim eventArgs As New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, collection)
+        '    RaiseEvent CollectionChanged(Me, eventArgs)
+        'Next
 
     End Sub
 
@@ -65,14 +112,24 @@ Public Class ObservableList(Of TYP)
     ''' Removes the first occurrence of a specific object from the list.
     ''' </summary>
     ''' <param name="item">The object to remove from the list. The value can be null for reference types.</param>
-    Public Overloads Sub Remove(item As TYP)
-        Dim oldItems As New List(Of TYP)
-        oldItems.Add(item)
-        Dim eventArgs As New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, oldItems)
-        RaiseEvent CollectionChanged(Me, eventArgs)
+    Public Overloads Function Remove(item As TYP) As Boolean
+        Dim idx = Me.IndexOf(item)
+        If idx < 0 Then Return False
+        MyBase.RemoveAt(idx)
+        RaiseRemove(item, idx)
+        'Dim args = New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, item, idx)
+        'RaiseEvent CollectionChanged(Me, args)
+        Return True
 
-        MyBase.Remove(item)
-    End Sub
+        'Dim oldItems As New List(Of TYP)
+        'oldItems.Add(item)
+        'Dim eventArgs As New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, oldItems)
+        'RaiseEvent CollectionChanged(Me, eventArgs)
+
+        'MyBase.Remove(item)
+    End Function
+
+
 
     ''' <summary>
     ''' Removes all the elements that match the conditions defined by the specified predicate.
@@ -95,12 +152,19 @@ Public Class ObservableList(Of TYP)
     ''' </summary>
     ''' <param name="index">The zero-based index of the element to remove.</param>
     Public Overloads Sub RemoveAt(index As Int32)
-        Dim oldItems As New List(Of TYP)
-        oldItems.Add(Item(index))
-        Dim eventArgs As New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, oldItems)
-        RaiseEvent CollectionChanged(Me, eventArgs)
-
+        Dim oldItem = Me(index)
         MyBase.RemoveAt(index)
+        RaiseRemove(oldItem, index)
+        'Dim args = New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, oldItem, index)
+        'RaiseEvent CollectionChanged(Me, args)
+        'End Sub
+
+        'Dim oldItems As New List(Of TYP)
+        '    oldItems.Add(Item(index))
+        '    Dim eventArgs As New NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Remove, oldItems)
+        '    RaiseEvent CollectionChanged(Me, eventArgs)
+
+        '    MyBase.RemoveAt(index)
     End Sub
 
     ''' <summary>

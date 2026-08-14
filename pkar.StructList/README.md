@@ -55,6 +55,10 @@ Also, BaseStruct implements INotifyPropertyChanged and INotifyPropertyChanging, 
     Sub MaintainCopy(folderForCopy As String)   // since 1.4.0
     UseBak As Boolean // since 1.6.0; if TRUE, .Save creates .bak file
     Function SaveTemp(Optional bIgnoreNulls As Boolean = False) As Boolean // since 1.6.1
+    IsFileChangedSinceLoad() As Boolean // since 1.9.1
+    IsFileReadOnly() As Boolean // since 1.9.1
+    IsFileOlderThanDays(days As Integer) as boolean // since 1.9.3
+
 
  Sometimes list is backed by SSD storage - so we can group together many changes and save only when really needed. Behaviour can be controlled using two methods: first, save is done after defined number of calls to DelayedSave; second, save is done after defined TimeSpan after last change. Functionality added in 1.8 version.
 
@@ -112,6 +116,9 @@ Also, BaseStruct implements INotifyPropertyChanged and INotifyPropertyChanging, 
     Sub MaintainCopy(folderForCopy As String)   // since 1.4.0
     UseBak As Boolean // since 1.6.0; if TRUE, .Save creates .bak file
     Function SaveTemp(Optional bIgnoreNulls As Boolean = False) As Boolean // since 1.6.1
+    IsFileChangedSinceLoad() As Boolean // since 1.9.1
+    IsFileReadOnly() As Boolean // since 1.9.1
+    IsFileOlderThanDays(days As Integer) as boolean // since 1.9.3
 
 Sometimes list is backed by SSD storage - so we can group together many changes and save only when really needed. Behaviour can be controlled using two methods: first, save is done after defined number of calls to DelayedSave; second, save is done after defined TimeSpan after last change. Functionality added in 1.8 version.
 
@@ -155,6 +162,7 @@ Also, not every method of List manipulation is monitored.
     Clear()
     Add(item As TYP)
     AddRange(collection As IEnumerable(Of TYP))
+    Insert(index As Int32, item As TYP) // since 1.9.8
     Remove(item As TYP)
     RemoveAll(match As Predicate(Of TYP))
     RemoveAt(index As Int32)
@@ -166,4 +174,30 @@ Also, not every method of List manipulation is monitored.
     Sort(compar As Comparison(Of TYP))
     Sort(compar As IComparer(Of TYP))
     Sort(index As Int32, count As Int32, compar As IComparer(Of TYP))
+
+
+# Class ValueWithHistory(Of T) [since 1.9.0]
+ This is structure that holds current value of type T, and history of changes. It is based on BaseStruct, and its History - on BaseList
+
+    Inherits BaseStruct // so we have e.g. NotifyPropChange
+    Property currValue As TYP
+    Property history As BaseList(Of ValueHistoryItem(Of TYP)) // not file backed!
+    ReadOnly Property hasHistory As Boolean // since 1.9.1
+
+    New(value As TYP)
+    Function StateFor(atDate As DateTime) As TYP
+    Overridable Change(newValue As TYP, Optional atDate As DateTime = Nothing) // sends NotifyPropChange for currValue, history and hasHistory
+    Shared Function Create(value As TYP, Optional comment As String = "", Optional atDate As DateTime = Nothing) As ValueHistoryItem(Of TYP)
+
+
+# Class StringWithHistory [since 1.9.0]
+ This is simply ValueWithHistory(Of String)
+
+    Function IsMatch(query As String, Optional useHist As Boolean = False, Optional regexp As Boolean = False) As Boolean
+
+# Class ValueHistoryItem(Of TYP)  [since 1.9.0]
+    Inherits BaseStruct
+    Property value As TYP
+    Property comment As String
+    Property since As DateTime
 
