@@ -2,34 +2,73 @@
 
   <PropertyGroup>
     <RootNamespace>pkar.NetConfigs</RootNamespace>
-    <TargetFramework>netstandard1.4</TargetFramework>
-    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+	<TargetFrameworks>netstandard1.4;netstandard2.0;net7.0-windows;net7.0-windows10.0.19041.0;net9.0-android;net9.0-ios</TargetFrameworks>
+	<!--  <TargetFrameworks>;net9.0-android;net9.0-ios;net9.0-browserwasm7.0</TargetFrameworks> -->
+	  <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <AssemblyName>NetConfigs</AssemblyName>
     <Title>Additional Extensions.Configuration providers</Title>
     <Authors>pkar</Authors>
     <Company>none</Company>
     <Description>Extensions.Configuration providers that can be used on phones (.Net Standard 1.4). JSON read/write, roaming and local, INI by content (for e.g. Android), and two read only: command line and environment variables.</Description>
     <Copyright>Piotr Karocki</Copyright>
-    <RepositoryUrl>https://github.com/pkar70/MyLibs/tree/master/Nuget-Configsy</RepositoryUrl>
+    <RepositoryUrl>https://github.com/pkar70/MyLibs/tree/master/pkar.NetConfigs</RepositoryUrl>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <IncludeSymbols>True</IncludeSymbols>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Version>1.0.10</Version>
-    <PackageReleaseNotes>ToggleSettingsBool, AddSettings[Long|Int]</PackageReleaseNotes>
+    <Version>3.0.36</Version>
+    <PackageReleaseNotes>One package for both targets, additionaly for .Net 7.0 and some UI; change in Binder (from 1.1.2 to 7.0, for targets other than .Net Standard 1.4)</PackageReleaseNotes>
 	  <GenerateDocumentationFile>True</GenerateDocumentationFile>
 	  <PackageId>pkar.$(AssemblyName)</PackageId>
+	  <ApplicationManifest>My Project\app.manifest</ApplicationManifest>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="1.1.2" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
-  </ItemGroup>
+	<!-- Wspólne zależności dla wszystkich targetów -->
+	<ItemGroup>
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<None Include="README.md" Pack="true" PackagePath="/" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <None Update="README.md">
-      <Pack>True</Pack>
-      <PackagePath>\</PackagePath>
-    </None>
-  </ItemGroup>
+	<!-- Binder dla netstandard1.4 (UWP telefon) -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'netstandard1.4'">
+		<PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="1.1.2" />
+	</ItemGroup>
+
+	<!-- Binder dla netstandard2.0 (UWP desktop), oraz inny desktop (MAUI, WPF...) -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' OR $(TargetFramework.StartsWith('net7.0-'))">
+		<PackageReference Include="Microsoft.Extensions.Configuration" Version="7.0.0" />
+	</ItemGroup>
+
+	<!-- komponenty dla Uno - on ma swój ExtensionConfiguration (nowszy) -->
+	<ItemGroup Condition="$(TargetFramework.StartsWith('net9.0-'))">
+		<PackageReference Include="Uno.UI" Version="5.6.99" />
+		<PackageReference Include="Uno.Extensions.Storage" Version="7.2.3" />
+	</ItemGroup>
+
+	<!-- Dla net9.0-android (czyli MAUI Android), wedle chata wyłączy generowanie __Microsoft.Android.Resource.Designer.cs  -->
+	<PropertyGroup Condition="'$(TargetFramework)' == 'net9.0-android'">
+		<AndroidGenerateResourceDesigner>false</AndroidGenerateResourceDesigner>
+	</PropertyGroup>
+
+	<!-- Dla net7.0-windows (czyli WPF) -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'net7.0-windows'">
+	</ItemGroup>
+
+	<PropertyGroup Condition="'$(TargetFramework)' == 'net7.0-windows'">
+		<DefineConstants>PK_WPF</DefineConstants>
+		<UseWPF>true</UseWPF> 
+	</PropertyGroup>
+
+	<!-- Dla net7.0-windows10.0.19041.0 (czyli WinUI3, Uno/MAUI Windows, Net console) -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'net7.0-windows10.0.19041.0'">
+	      <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.5.240627000" />
+	</ItemGroup>
+
+	<PropertyGroup Condition="'$(TargetFramework)' == 'net7.0-windows10.0.19041.0'">
+		<DefineConstants>PK_WINUI</DefineConstants>
+		<UseWinUI>true</UseWinUI>
+		<TargetPlatformVersion>10.0.19041.0</TargetPlatformVersion>
+	</PropertyGroup>
+
+	<!--<Import Project="..\pkar.Configs.UI.shared\pkar.Configs.UI.shared.projitems" Label="Shared" />-->
 
 </Project>

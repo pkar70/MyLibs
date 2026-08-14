@@ -10,14 +10,24 @@
 
   Basic idea: when .Set(variableName, value), and value is prefixed with "[roam]", it sets roaming setting; else sets local setting.
 
-  See also my pkar.uwp.configs Nuget, as a wrapper with many extensions for UI elements
+  See also my pkar.uwp|wpf.configs Nuget, as a wrappers with many extensions for UI elements
+
+  Two previous branches of this library were pkar.NetConfigs.1.* (for .Net Standard 1.4) and pkar.NetConfigs.2.* (for .Net Standard 2.0). Since 2026.07, these two branches are merged into one multitargetted Nuget (version 3.*). Current targets are:
+  * .Net Standard 1.4 (for phones, i.e. UWP 15063)
+  * .Net Standard 2.0 (for desktop UWP, i.e. UWP 16299+)
+  * .Net 7.0, for WPF, Uno, WinUI3, MAUI
+
+  Version 1.x and 2.x used Microsoft.Extensions.Configuration.Binder 1.1.2, which was last version that works in .Net Standard 1.4; but destroys Entity Framework.
+  Version 3.x for .Net Standard 1.4 still uses Binder 1.12, but other targets uses Binder from Microsoft.Extensions.Configuration 7.0.
 
 
 # settings methods
 
 ## initialization
 
-Without init, you get only read/write config in temporaty JSON file (in user temp directory).
+Without init, you get only read/write config in temporaty JSON file (in user temp directory). Since version 3.x, auto-init also uses some other data:
+* for .Net Standard 2.0 and .Net 8.0, it tries to find Public Shared sIniContent As String in class IniLikeDefaults in your project.
+* for .Net Standard 2.0 and desktop .Net 8.0, it also tries to determine application name, environment variables, command line arguments, and both local and roaming JSON settings.
 
 You can init library by using fully customizable IConfigurationRoot
 
@@ -89,6 +99,23 @@ It can use three JSON sources:
 * local file (UWP: C:\Users\xxx\AppData\Local\Packages\xxx\LocalState, WPF: C:\Users\xxx\AppData\Local\xxx)
 * roaming file (UWP: C:\Users\xxx\AppData\Local\Packages\xxx\RoamingState, WPF: C:\Users\xxx\AppData\Roaming\xxx)
 
+For .Net 8.0 and above, you can use even simpler form:
+
+    Public Sub InitSettings(bUseEnvVars As Boolean,
+                            configSource As IConfigurationSource,
+                            JsonUseTemp As Boolean, JsonUseLocal As Boolean, JsonUseRoam As Boolean,
+                            Optional JsonReadOnly As Boolean = False,
+                            Optional bUseCmdLineArgs As Boolean = True)
+
+In this case, it tries to get IniContent string using reflection (in EntryAssembly or in "vblib*" referenced by it), and tries to determine if EntryAssembly is in Debug mode. But beware: trimming, AOT and similar, can remove unreferenced classes (as IniLikeDefaults). For UWP, you can add to rd.xml
+
+    <Type Name="IniLikeDefaults" Dynamic="Required All" />
+
+You can add attribute to force preserving (block trimming) of sIniContent variable. Variable should be Shared, not Const, as Const can be inlined and not visible to reflection.
+
+    <DynamicDependency(GetType(IniLikeDefaults))>
+    Public Shared ReadOnly sIniContent As String
+
 
 ## setting values
 
@@ -109,12 +136,22 @@ It can use three JSON sources:
     Function GetSettingsDate(sName As String, dDefault As DateTimeOffset) As DateTimeOffset
 
 
-## helper functions    
+## settings helper functions    
     Function IsSettingsDateOlder(sName As String, howOld As TimeSpan) As Boolean // since x.0.5
     Function AppendSettingsString(sName As String, value As String, Optional bRoam As Boolean = False) // since x.0.10
     Function ToggleSettingsBool(sName As String, Optional bRoam As Boolean = False) // since x.0.10
     Function AddSettingsInt(sName As String, delta As Integer, Optional iDefault As Integer = 0, Optional bRoam As Boolean = False) // since x.0.10
     Function AddSettingsLong(sName As String, delta As Long, Optional iDefault As Long = 0, Optional bRoam As Boolean = False) // since x.0.10
+
+
+## some other helpers
+These helpers works only for desktop, but not works for .Net Standard 1.4 
+
+    Function GetAppName() As String
+    Function TryDetectAppIsDebug As boolean
+    Function GetDesktopLocalSettingsDirname() As String
+    Function GetDesktopRoamingSettingsDirname() As String
+    Function IsConfigured // since 5.x, =True after initialization
 
 # providers
 

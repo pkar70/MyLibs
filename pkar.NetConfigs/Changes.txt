@@ -1,4 +1,18 @@
 ﻿
+v.5.0.20
+* same as 3.0.20, plus targets for WPF and WinUI3 desktop (previous: pkar.WPF.configs, pkar.winui.configs)
+* in UI targets, + Page.GetSettingsAll and Page.SetSettingsAll
+
+v.3.0.20
+* same as 1.0.20 and 2.0.20, plus .Net 7.0, multitarget
+* dla .Net 8.0 desktop umie znacznie więcej zgadnać (w tym znaleźć IniSettings via Reflection)
+* dla .Net Std 2.0 i .Net 8.0 bierze Binder 7.0.0, nie 1.1.2 - co powinno odblokować EF
+* nie binder 10, który też mógłby niby być bo działa na 2.0, ale ma breaking changes względem 7 (od 8 są te breaking), więc przy WPF head z Std2.0+binder 8.0 --> vblib z Std1.4+binder 1.1 wewnętrzne wywołania bindera mogą się rozsypać; używana będzie w runtime tylko wersja wyższa)
+
+v.x.0.20
+* [Get|Set]SettingsDouble
+* GetSettingsInt[Pre|Post]Inc
+
 v.x.0.10
 * ToggleSettingsBool
 * AddSettings[Long|Int]

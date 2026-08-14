@@ -16,7 +16,7 @@ Public Module Extensions
         Return configurationBuilder
     End Function
 
-#If NETSTANDARD2_0_OR_GREATER Then
+#If NETSTANDARD2_0_OR_GREATER OrElse NET7_0_OR_GREATER Then
     ''' <summary>
     ''' Add JSON read/write configuration source
     ''' </summary>

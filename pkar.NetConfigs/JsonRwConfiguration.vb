@@ -9,14 +9,14 @@ Imports MsExtConf = Microsoft.Extensions.Configuration
 ' d) we can have two files for values - local and roaming
 
 Public Class JsonRwConfigurationProvider
-    Inherits Microsoft.Extensions.Configuration.ConfigurationProvider
+        Inherits Provider14_20Base
 
-    Private ReadOnly _sPathnameLocal As String = Nothing
-    Private ReadOnly _sPathnameRoam As String = Nothing
-    Private ReadOnly _sPathnameTemp As String = Nothing
+        Private ReadOnly _sPathnameLocal As String = Nothing
+        Private ReadOnly _sPathnameRoam As String = Nothing
+        Private ReadOnly _sPathnameTemp As String = Nothing
 
-    Protected DataTemp As New Dictionary(Of String, String)
-    Protected DataRoam As New Dictionary(Of String, String)
+        Protected DataTemp As New Dictionary(Of String, String)
+        Protected DataRoam As New Dictionary(Of String, String)
 
 #If NETCOREAPP3_1_OR_GREATER Or NET48_OR_GREATER Then
     Private ReadOnly _sPathnameMachine As String = Nothing
@@ -25,25 +25,25 @@ Public Class JsonRwConfigurationProvider
     Protected DataOneDrive As New Dictionary(Of String, String)
 #End If
 
-    Private ReadOnly _bReadOnly As Boolean
+        Private ReadOnly _bReadOnly As Boolean
 
-    Private Const JSON_FILENAME As String = "AppSettings.json"
+        Private Const JSON_FILENAME As String = "AppSettings.json"
 
-    Public Sub New(sPathnameLocal As String, sPathnameRoam As String, bReadOnly As Boolean)
-        _sPathnameLocal = sPathnameLocal
-        _sPathnameRoam = sPathnameRoam
-        _bReadOnly = bReadOnly
-    End Sub
+        Public Sub New(sPathnameLocal As String, sPathnameRoam As String, bReadOnly As Boolean)
+            _sPathnameLocal = sPathnameLocal
+            _sPathnameRoam = sPathnameRoam
+            _bReadOnly = bReadOnly
+        End Sub
 
-    Public Sub New(bUseTemp As Boolean, sPathnameLocal As String, sPathnameRoam As String, bReadOnly As Boolean)
-        _sPathnameLocal = sPathnameLocal
-        _sPathnameRoam = sPathnameRoam
-        _bReadOnly = bReadOnly
+        Public Sub New(bUseTemp As Boolean, sPathnameLocal As String, sPathnameRoam As String, bReadOnly As Boolean)
+            _sPathnameLocal = sPathnameLocal
+            _sPathnameRoam = sPathnameRoam
+            _bReadOnly = bReadOnly
 
-        If bUseTemp Then _sPathnameTemp = IO.Path.GetTempFileName()
-    End Sub
+            If bUseTemp Then _sPathnameTemp = IO.Path.GetTempFileName()
+        End Sub
 
-#If NETSTANDARD2_0_OR_GREATER Then
+#If NETSTANDARD2_0_OR_GREATER OrElse NET7_0_OR_GREATER Then
     Public Sub New(bUseTemp As Boolean, bUseLocal As Boolean, bUseRoam As Boolean, bReadOnly As Boolean)
 
         Dim sAppName As String = GetAppName()
@@ -133,20 +133,20 @@ end sub
 
 
 
-    Public Overrides Sub Load()
+        Public Overrides Sub Load_Main()
 
-        ' temp: nie odczytujemy
+            ' temp: nie odczytujemy
 
-        ' load settings
-        If Not String.IsNullOrWhiteSpace(_sPathnameLocal) AndAlso IO.File.Exists(_sPathnameLocal) Then
-            Dim sFileContent As String = IO.File.ReadAllText(_sPathnameLocal)
-            Data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of String, String))(sFileContent)
-        End If
+            ' load settings
+            If Not String.IsNullOrWhiteSpace(_sPathnameLocal) AndAlso IO.File.Exists(_sPathnameLocal) Then
+                Dim sFileContent As String = IO.File.ReadAllText(_sPathnameLocal)
+                Data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of String, String))(sFileContent)
+            End If
 
-        If Not String.IsNullOrWhiteSpace(_sPathnameRoam) AndAlso IO.File.Exists(_sPathnameRoam) Then
-            Dim sFileContent As String = IO.File.ReadAllText(_sPathnameRoam)
-            DataRoam = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of String, String))(sFileContent)
-        End If
+            If Not String.IsNullOrWhiteSpace(_sPathnameRoam) AndAlso IO.File.Exists(_sPathnameRoam) Then
+                Dim sFileContent As String = IO.File.ReadAllText(_sPathnameRoam)
+                DataRoam = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of String, String))(sFileContent)
+            End If
 
 
 #If NETCOREAPP3_1_OR_GREATER Or NET48_OR_GREATER Then
@@ -163,97 +163,101 @@ end sub
 #End If
 
 
-    End Sub
+        End Sub
 
-    Public Overrides Sub [Set](key As String, value As String)
+        Public Overrides Sub Set_Main(key As String, value As String)
 
-        If _bReadOnly Then
-            Data.Remove(key)
-            DataRoam.Remove(key)
+            If _bReadOnly Then
+                Data.Remove(key)
+                DataRoam.Remove(key)
 #If NETCOREAPP3_1_OR_GREATER Or NET48_OR_GREATER Then
             DataMachine.Remove(key)
             DataOneDrive.Remove(key)
 #End If
-            Return
-        End If
-
-        If Not String.IsNullOrWhiteSpace(_sPathnameRoam) Then
-            ' interpretujemy [roam]
-            If value.ToLower.StartsWith("[roam]", StringComparison.Ordinal) Then
-                ' wersja ROAM
-                value = value.Substring("[roam]".Length)
-                DataRoam(key) = value
-                Dim sJson As String = Newtonsoft.Json.JsonConvert.SerializeObject(DataRoam, Newtonsoft.Json.Formatting.Indented)
-                IO.File.WriteAllText(_sPathnameRoam, sJson)
+                Return
             End If
 
-        End If
+            If Not String.IsNullOrWhiteSpace(_sPathnameRoam) Then
+                ' interpretujemy [roam]
+                If value.ToLower.StartsWith("[roam]", StringComparison.Ordinal) Then
+                    ' wersja ROAM
+                    value = value.Substring("[roam]".Length)
+                    DataRoam(key) = value
+                    Dim sJson As String = Newtonsoft.Json.JsonConvert.SerializeObject(DataRoam, Newtonsoft.Json.Formatting.Indented)
+                    IO.File.WriteAllText(_sPathnameRoam, sJson)
+                End If
 
-        If Not String.IsNullOrWhiteSpace(_sPathnameLocal) Then
-            Data(key) = value
-            Dim sJson As String = Newtonsoft.Json.JsonConvert.SerializeObject(Data, Newtonsoft.Json.Formatting.Indented)
-            IO.File.WriteAllText(_sPathnameLocal, sJson)
-        End If
+            End If
 
-    End Sub
+            If Not String.IsNullOrWhiteSpace(_sPathnameLocal) Then
+                Data(key) = value
+                Dim sJson As String = Newtonsoft.Json.JsonConvert.SerializeObject(Data, Newtonsoft.Json.Formatting.Indented)
+                IO.File.WriteAllText(_sPathnameLocal, sJson)
+            End If
 
-    Public Overrides Function TryGet(key As String, ByRef value As String) As Boolean
+        End Sub
 
-        If Data.TryGetValue(key, value) Then Return True
-        If DataRoam.TryGetValue(key, value) Then Return True
+        Public Overrides Function TryGet(key As String, ByRef value As String) As Boolean
+
+            If Data.TryGetValue(key, value) Then Return True
+            If DataRoam.TryGetValue(key, value) Then Return True
 
 #If NETCOREAPP3_1_OR_GREATER Or NET48_OR_GREATER Then
         If DataOneDrive.TryGetValue(key, value) Then Return True
         If DataMachine.TryGetValue(key, value) Then Return True
 #End If
 
-        Return False
+            Return False
 
-    End Function
+        End Function
 
-End Class
+        Public Overrides Function GetChildKeys(earlierKeys As IEnumerable(Of String), parentPath As String) As IEnumerable(Of String)
+            Return Data.Keys.Concat(DataRoam.Keys)
+        End Function
 
-Public Class JsonRwConfigurationSource
-    Implements MsExtConf.IConfigurationSource
+    End Class
 
-    Private ReadOnly _sPathnameLocal As String
-    Private ReadOnly _sPathnameRoam As String
-    Private _bReadOnly As Boolean
-    Private ReadOnly _buildMode As Integer
-    Private ReadOnly _useTemp As Boolean
-    Private ReadOnly _useLocal As Boolean
-    Private ReadOnly _useRoam As Boolean
+    Public Class JsonRwConfigurationSource
+        Implements MsExtConf.IConfigurationSource
 
-    Public Function Build(builder As MsExtConf.IConfigurationBuilder) As MsExtConf.IConfigurationProvider Implements MsExtConf.IConfigurationSource.Build
+        Private ReadOnly _sPathnameLocal As String
+        Private ReadOnly _sPathnameRoam As String
+        Private _bReadOnly As Boolean
+        Private ReadOnly _buildMode As Integer
+        Private ReadOnly _useTemp As Boolean
+        Private ReadOnly _useLocal As Boolean
+        Private ReadOnly _useRoam As Boolean
 
-        Select Case _buildMode
-            Case 1
-                Return New JsonRwConfigurationProvider(_sPathnameLocal, _sPathnameRoam, _bReadOnly)
-#If NETSTANDARD2_0_OR_GREATER Then
+        Public Function Build(builder As MsExtConf.IConfigurationBuilder) As MsExtConf.IConfigurationProvider Implements MsExtConf.IConfigurationSource.Build
+
+            Select Case _buildMode
+                Case 1
+                    Return New JsonRwConfigurationProvider(_sPathnameLocal, _sPathnameRoam, _bReadOnly)
+#If NETSTANDARD2_0_OR_GREATER OrElse NET7_0_OR_GREATER Then
             Case 2
                 Return New JsonRwConfigurationProvider(_useTemp, _useLocal, _useRoam, _bReadOnly)
 #End If
-        End Select
+            End Select
 
-        Throw New NotImplementedException("Bad _buildMode in Build (internal error)")
+            Throw New NotImplementedException("Bad _buildMode in Build (internal error)")
 
-    End Function
+        End Function
 
-    Public Sub New(sPathnameLocal As String, sPathnameRoam As String, bReadOnly As Boolean)
+        Public Sub New(sPathnameLocal As String, sPathnameRoam As String, bReadOnly As Boolean)
 
-        If String.IsNullOrWhiteSpace(sPathnameLocal) AndAlso String.IsNullOrWhiteSpace(sPathnameRoam) Then
-            Throw New ArgumentException("You have to use at least one real path (to file, or to folder) for JsonRwConfigurationSource constructor")
-        End If
+            If String.IsNullOrWhiteSpace(sPathnameLocal) AndAlso String.IsNullOrWhiteSpace(sPathnameRoam) Then
+                Throw New ArgumentException("You have to use at least one real path (to file, or to folder) for JsonRwConfigurationSource constructor")
+            End If
 
-        _buildMode = 1
+            _buildMode = 1
 
-        _bReadOnly = bReadOnly  ' przed poni¿szymi, bo poni¿sze w³¹cza r/o gdy jest to plik w appx
-        _sPathnameLocal = TryFileOrPathExist(sPathnameLocal, "AppSettings.json")
-        _sPathnameRoam = TryFileOrPathExist(sPathnameRoam, "AppRoamSettings.json")
+            _bReadOnly = bReadOnly  ' przed poni¿szymi, bo poni¿sze w³¹cza r/o gdy jest to plik w appx
+            _sPathnameLocal = TryFileOrPathExist(sPathnameLocal, "AppSettings.json")
+            _sPathnameRoam = TryFileOrPathExist(sPathnameRoam, "AppRoamSettings.json")
 
-    End Sub
+        End Sub
 
-#If NETSTANDARD2_0_OR_GREATER Then
+#If NETSTANDARD2_0_OR_GREATER OrElse NET7_0_OR_GREATER Then
     Public Sub New(bUseTemp As Boolean, bUseLocal As Boolean, bUseRoam As Boolean, bReadOnly As Boolean)
 
         If Not (bUseTemp Or bUseLocal Or bUseRoam) Then
@@ -271,38 +275,33 @@ Public Class JsonRwConfigurationSource
 
 
 
-    Private Function TryFileOrPathExist(sPath As String, sDefaultFileName As String) As String
+        Private Function TryFileOrPathExist(sPath As String, sDefaultFileName As String) As String
 
-        If String.IsNullOrWhiteSpace(sPath) Then Return ""
+            If String.IsNullOrWhiteSpace(sPath) Then Return ""
 
-        ' mo¿e byæ œcie¿ka w ramach appx - ale wtedy readonly
-        If Not IO.Path.IsPathRooted(sPath) Then
-            sPath = IO.Path.Combine(System.AppContext.BaseDirectory, sPath)
-            _bReadOnly = True
-        End If
+            ' mo¿e byæ œcie¿ka w ramach appx - ale wtedy readonly
+            If Not IO.Path.IsPathRooted(sPath) Then
+                sPath = IO.Path.Combine(System.AppContext.BaseDirectory, sPath)
+                _bReadOnly = True
+            End If
 
-        ' gdy plik istnieje, to jest OK
-        If IO.File.Exists(sPath) Then Return sPath
+            ' gdy plik istnieje, to jest OK
+            If IO.File.Exists(sPath) Then Return sPath
 
-        ' gdy to œcie¿ka (katalog), to ma robimy tam plik o domyœlnej nazwie
-        If IO.Directory.Exists(sPath) Then
-            sPath = IO.Path.Combine(sPath, sDefaultFileName)
-            Return sPath
-        End If
+            ' gdy to œcie¿ka (katalog), to ma robimy tam plik o domyœlnej nazwie
+            If IO.Directory.Exists(sPath) Then
+                sPath = IO.Path.Combine(sPath, sDefaultFileName)
+                Return sPath
+            End If
 
-        ' gdy jest to œcie¿ka do pliku, który nie istnieje - te¿ jest OK
-        If IO.Directory.Exists(IO.Path.GetDirectoryName(sPath)) Then Return sPath
+            ' gdy jest to œcie¿ka do pliku, który nie istnieje - te¿ jest OK
+            If IO.Directory.Exists(IO.Path.GetDirectoryName(sPath)) Then Return sPath
 
-        Throw New ArgumentException("Pathname doesn't point to file")
+            Throw New ArgumentException("Pathname doesn't point to file")
 
-    End Function
-
-
-End Class
+        End Function
 
 
-
-
-
+    End Class
 
 
