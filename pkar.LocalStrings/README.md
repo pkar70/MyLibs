@@ -1,5 +1,6 @@
 ﻿
 This Nuget helps me dealing with localizing software - it's role is to being one, common interface for all UI modes (UWP, WPF, Uno, MAUI...). You can use it directly, or use it via my UI nugets.
+You can also use Nuget Humanizer (https://github.com/Humanizr/Humanizer), to do some more extensive localization.
 
 
 # Initializing

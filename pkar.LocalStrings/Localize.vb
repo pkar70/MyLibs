@@ -309,7 +309,8 @@ Public Class Localize
 
         For Each oProperty As PropertyInfo In anyObject.GetType.GetRuntimeProperties
             If oProperty.PropertyType Is GetType(String) Then
-                Dim oldVal As String = oProperty.GetValue(anyObject).ToString
+                Dim oldVal As String = oProperty.GetValue(anyObject)?.ToString
+                If String.IsNullOrWhiteSpace(oldVal) Then Continue For
                 If oldVal.StartsWith(_resPrefix) Then
                     Dim newValue As String = TryGetResManString(oldVal)
                     If newValue IsNot Nothing Then

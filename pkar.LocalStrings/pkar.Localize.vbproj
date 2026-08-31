@@ -3,7 +3,7 @@
   <PropertyGroup>
     <RootNamespace>pkar</RootNamespace>
     <TargetFrameworks>netstandard1.4;netstandard2.0</TargetFrameworks>
-    <Version>3.1.1</Version>
+    <Version>3.1.2</Version>
     <Authors>pkar</Authors>
     <Company>none</Company>
     <Description>Library for localizing UI strings</Description>
@@ -12,6 +12,7 @@
     <RepositoryUrl>https://github.com/pkar70/MyLibs/tree/master/pkar.LocalStrings</RepositoryUrl>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <IncludeSymbols>True</IncludeSymbols>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
