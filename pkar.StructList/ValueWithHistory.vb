@@ -90,6 +90,8 @@ Public Class ValueWithHistory(Of TYP)
     Public Overridable Sub Change(newValue As TYP, Optional comment As String = Nothing, Optional atDate As DateTime = Nothing)
         ' sam zaproponowął, ale jednak nie, bo nie ma zdefiniowanego '=' dla TYP
         If currValue IsNot Nothing Then
+            ' moje było prostsze, ale Chat mówi .ToString może dać różne wyniki zależnie od kultury (przy 1.0 i 1)
+            'If EqualityComparer(Of TYP).Default.Equals(newValue, currValue) Then Return
             If newValue.ToString = currValue.ToString Then Return
         End If
 

@@ -53,7 +53,9 @@ Public Class BaseList(Of TYP)
             Return
         End If
 
-        _copyFilename = _filename.Replace(IO.Path.GetDirectoryName(_filename), folderForCopy)
+        '_copyFilename = _filename.Replace(IO.Path.GetDirectoryName(_filename), folderForCopy)
+        ' zmiana z powy¿szego (mojego) na Chat, bo replace zmieni oba wyst¹pienia przy np. "C:\data\sub\data.json"
+        _copyFilename = IO.Path.Combine(folderForCopy, IO.Path.GetFileName(_filename))
         IO.File.Copy(_filename, _copyFilename, True)
 
         TryMakeCopy()
@@ -217,6 +219,9 @@ Public Class BaseList(Of TYP)
         If MyBase.Count < 1 Then Return False
 
         Dim sTxt As String = Export(bIgnoreNulls)
+
+        Dim dir = IO.Path.GetDirectoryName(_filename)
+        If Not IO.Directory.Exists(dir) Then IO.Directory.CreateDirectory(dir)
 
         IO.File.WriteAllText(_filename & ".tmp", sTxt)
 

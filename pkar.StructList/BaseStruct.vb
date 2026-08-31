@@ -62,7 +62,7 @@ Public MustInherit Class BaseStruct
         For Each oPropFrom As PropertyInfo In Me.GetType.GetRuntimeProperties
 
             For Each oPropTo As PropertyInfo In anyObject.GetType.GetRuntimeProperties
-                If oPropFrom.Name = oPropTo.Name Then
+                If oPropFrom.Name = oPropTo.Name AndAlso oPropTo.CanWrite Then
                     oPropTo.SetValue(anyObject, oPropFrom.GetValue(Me))
                     Exit For
                 End If
@@ -79,7 +79,7 @@ Public MustInherit Class BaseStruct
         For Each oFieldFrom As FieldInfo In Me.GetType.GetRuntimeFields
 
             For Each oPropTo As PropertyInfo In anyObject.GetType.GetRuntimeProperties
-                If oFieldFrom.Name = oPropTo.Name Then
+                If oFieldFrom.Name = oPropTo.Name AndAlso oPropTo.CanWrite Then
                     oPropTo.SetValue(anyObject, oFieldFrom.GetValue(Me))
                     Exit For
                 End If
@@ -106,14 +106,14 @@ Public MustInherit Class BaseStruct
         For Each oPropTo As PropertyInfo In Me.GetType.GetRuntimeProperties
 
             For Each oPropFrom As PropertyInfo In anyObject.GetType.GetRuntimeProperties
-                If oPropTo.Name = oPropFrom.Name Then
+                If oPropTo.Name = oPropFrom.Name AndAlso oPropTo.CanWrite Then
                     oPropTo.SetValue(Me, oPropFrom.GetValue(anyObject))
                     Exit For
                 End If
             Next
 
             For Each oFldFrom As FieldInfo In anyObject.GetType.GetRuntimeFields
-                If oPropTo.Name = oFldFrom.Name Then
+                If oPropTo.Name = oFldFrom.Name AndAlso oPropTo.CanWrite Then
                     oPropTo.SetValue(Me, oFldFrom.GetValue(anyObject))
                     Exit For
                 End If

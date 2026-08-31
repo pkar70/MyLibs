@@ -40,7 +40,10 @@ Public Class BaseDict(Of TKEY, TVALUE)
             Return
         End If
 
-        _copyFilename = _filename.Replace(IO.Path.GetDirectoryName(_filename), folderForCopy)
+        '_copyFilename = _filename.Replace(IO.Path.GetDirectoryName(_filename), folderForCopy)
+        ' zmiana z powy¿szego (mojego) na Chat, bo replace zmieni oba wyst¹pienia przy np. "C:\data\sub\data.json"
+        _copyFilename = IO.Path.Combine(folderForCopy, IO.Path.GetFileName(_filename))
+
         IO.File.Copy(_filename, _copyFilename, True)
 
         TryMakeCopy()
@@ -127,7 +130,8 @@ Public Class BaseDict(Of TKEY, TVALUE)
         Try
             Return Newtonsoft.Json.JsonConvert.DeserializeObject(Of KeyValuePair(Of TKEY, TVALUE))(sJSON)
         Catch ex As Exception
-            Return Nothing
+            ' by³o Nothing (moje), Chat mówi ¿eby zmieniæ tak:
+            Return New KeyValuePair(Of TKEY, TVALUE)
         End Try
     End Function
 
@@ -191,6 +195,8 @@ Public Class BaseDict(Of TKEY, TVALUE)
 
         Dim sTxt As String = Export(bIgnoreNulls)
 
+        Dim dir = IO.Path.GetDirectoryName(_filename)
+        If Not IO.Directory.Exists(dir) Then IO.Directory.CreateDirectory(dir)
         IO.File.WriteAllText(_filename & ".tmp", sTxt)
 
         Return True
