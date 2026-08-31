@@ -1,4 +1,9 @@
-﻿# version 3.2.12
+﻿
+# version 3.2.15
+* fix: CommonPrefixLen, DePascal, EqualsCSAS, TransliterateGreekToLatin
+* changes in ToPOSIXportableFilename, ToHexBytesString
+
+# version 3.2.12
 * String.CountOccurences
 
 # version 3.2.11

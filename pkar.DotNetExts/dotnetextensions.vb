@@ -12,8 +12,8 @@ Partial Public Module DotNetExtensions
     <Runtime.CompilerServices.Extension()>
     Public Function CommonPrefixLen(ByVal string0 As String, string1 As String) As Integer
         Dim iLp As Integer
-        For iLp = Math.Min(string0.Length, string1.Length) - 1 To 0 Step -1
-            If string0(iLp) = string1(iLp) Then Exit For
+        For iLp = 0 To Math.Min(string0.Length, string1.Length) - 1
+            If string0(iLp) <> string1(iLp) Then Exit For
         Next
         Return iLp
     End Function
@@ -50,7 +50,7 @@ Partial Public Module DotNetExtensions
     Public Function DePascal(ByVal input As String) As String
         If String.IsNullOrWhiteSpace(input) Then Return ""
 
-        Dim result As String = ""
+        Dim result As String = input.Substring(0, 1)
         Dim letter As String
 
         For i = 1 To input.Length - 1
@@ -218,7 +218,7 @@ Partial Public Module DotNetExtensions
     ''' <returns>TRUE if string ends with value</returns>
     <Runtime.CompilerServices.Extension()>
     Public Function EqualsCSAS(ByVal baseString As String, value As String) As Boolean
-        Return Not baseString.Normalize(Text.NormalizationForm.FormKD).Equals(value.Normalize(Text.NormalizationForm.FormKD), StringComparison.Ordinal)
+        Return baseString.Normalize(Text.NormalizationForm.FormKD).Equals(value.Normalize(Text.NormalizationForm.FormKD), StringComparison.Ordinal)
     End Function
 
     ''' <summary>
@@ -271,7 +271,7 @@ Partial Public Module DotNetExtensions
     ''' <returns>TRUE if value is empty or is inside baseString</returns>
     <Runtime.CompilerServices.Extension()>
     Public Function ContainsCIAS(ByVal baseString As String, value As String) As Boolean
-        Return baseString.ToLowerInvariant.Normalize(Text.NormalizationForm.FormKD).Contains(value.ToLowerInvariant.Normalize(Text.NormalizationForm.FormKD))
+        Return baseString.Normalize(Text.NormalizationForm.FormKD).ToLowerInvariant.Contains(value.ToLowerInvariant.Normalize(Text.NormalizationForm.FormKD))
     End Function
 
     ''' <summary>
@@ -808,10 +808,10 @@ Partial Public Module DotNetExtensions
         Dim FKD As String = basestring.Normalize(Text.NormalizationForm.FormKD)
 
         If useTransliteration Then
+            FKD = basestring.DropAccents
             FKD = basestring.TransliterateCyrilicToLatin
             FKD = basestring.TransliterateGreekToLatin
             FKD = basestring.Normalize(Text.NormalizationForm.FormKD)
-            FKD = basestring.DropAccents
         End If
 
         Dim sRet As String = ""
@@ -1021,8 +1021,8 @@ Partial Public Module DotNetExtensions
         sRet = sRet.Replace("τ", "t")
         sRet = sRet.Replace("υ", "u")
         sRet = sRet.Replace("φ", "f")
-        sRet = sRet.Replace("ψ", "ch")
-        sRet = sRet.Replace("χ", "ps")
+        sRet = sRet.Replace("ψ", "ps")
+        sRet = sRet.Replace("χ", "ch")
         sRet = sRet.Replace("ω", "ō")
 
         Return sRet
@@ -1565,8 +1565,12 @@ Partial Public Module DotNetExtensions
         ' gniazdko BT18, daje 15:A6:00:E8:07 (bez 00:)
         ' 71:0A:22:CD:4F:20
         ' 12345678901234567
-        If sRet.Length < 17 Then sRet = "00:" & sRet
-        If sRet.Length < 17 Then sRet = "00:" & sRet
+        While sRet.Length < 17
+            sRet = "00:" & sRet
+        End While
+
+        'If sRet.Length < 17 Then sRet = "00:" & sRet
+        'If sRet.Length < 17 Then sRet = "00:" & sRet
 
 
         Return sRet
