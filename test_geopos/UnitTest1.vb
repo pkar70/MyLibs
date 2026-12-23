@@ -55,7 +55,7 @@ Namespace test_geopos
         End Sub
 
         <Test>
-        Public Async Sub TestLinkiNesebyr()
+        Public Async Function TestLinkiNesebyr() As Task
 
             Dim oPos As New pkar.BasicGeopos(50.061648, 19.938005)
 
@@ -67,7 +67,7 @@ Namespace test_geopos
 
 
 
-        End Sub
+        End Function
 
     End Class
 
