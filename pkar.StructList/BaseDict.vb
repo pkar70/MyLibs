@@ -84,8 +84,8 @@ Public Class BaseDict(Of TKEY, TVALUE)
         _fileDateOnRead = GetFileDate()
 
         If Import(sTxt) Then Return True
-        ' if we simply Append to file, it can have last "]" missing, so we try adding it
-        Return Import(sTxt & "]")
+        ' if we simply Append to file, it can have last "}" missing, so we try adding it
+        Return Import(sTxt & "}")
 
     End Function
 
@@ -111,7 +111,10 @@ Public Class BaseDict(Of TKEY, TVALUE)
 
         Try
             Dim initMem As Long = GetKibibytes()
-            _dict = Newtonsoft.Json.JsonConvert.DeserializeObject(JsonContent, GetType(Dictionary(Of TKEY, TVALUE)))
+
+            Dim temp = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of TKEY, TVALUE))(JsonContent)
+            If temp Is Nothing Then Return False
+            _dict = temp
             _loadMemSizeKB = GetKibibytes() - initMem
             Return True
         Catch ex As Exception

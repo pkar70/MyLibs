@@ -93,13 +93,15 @@ Public Class BaseList(Of TYP)
             sTxt = IO.File.ReadAllText(_filename)
         End If
 
-        If sTxt Is Nothing OrElse sTxt.Length < 5 Then
-            Clear()
-            InsertDefaultContent()
+        If String.IsNullOrWhiteSpace(sTxt) Then
+            If doClear Then
+                Clear()
+                InsertDefaultContent()
+            End If
             Return False
         End If
 
-        _fileDateOnRead = GetFileDate()
+            _fileDateOnRead = GetFileDate()
 
         If Import(sTxt, doClear) Then Return True
         ' if we simply Append to file, it can have last "]" missing, so we try adding it
@@ -349,7 +351,7 @@ Public Class BaseList(Of TYP)
         _SaveMetaDataTimer?.Dispose()
         _SaveMetaDataTimer = Nothing
 
-        If _isDirty Then Save()
+        If _isDirty Then Save() ' teoretycznie mo¿na by³oby sprawdzaæ czy siê zapisa³o, ale teraz zawsze jest ret=true
         _isDirty = False
 
         _SaveMetaDataAfterTime = time

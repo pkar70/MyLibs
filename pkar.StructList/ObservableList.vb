@@ -144,6 +144,7 @@ Public Class ObservableList(Of TYP)
             RaiseEvent CollectionChanged(Me, eventArgs)
         Next
 
+        ' uwaga: notification jest przed tym!
         MyBase.RemoveAll(match)
     End Sub
 
