@@ -444,7 +444,8 @@ Public Class BasicGeopos
         {"geouri.alt", "geo:%lat,%lon,%alt"},
         {"panorama", "https://www.udeuschle.de/panoramas/panqueryfull.aspx?mode=newstandard&data=lon:%lon$$$lat:%lat$$$alt:auto$$$altcam:10$$$language:en"},
         {"panorama.ggl", "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=%lat,%lon&heading=0&pitch=0&fov=90"},
-        {"peakfinder", "https://www.peakfinder.org/?lat=%lat&lng=%lon&alt=2&fov=90&cfg=s&name=panorama"}
+        {"peakfinder", "https://www.peakfinder.org/?lat=%lat&lng=%lon&alt=2&fov=90&cfg=s&name=panorama"},
+        {"opentopomap", "https://www.opentopomap.org/vector/#13/%lat/%lon"}
         }
 
     ''' <summary>
