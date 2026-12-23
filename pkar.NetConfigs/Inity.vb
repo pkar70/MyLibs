@@ -73,7 +73,7 @@ Partial Public Module GetSet
         Private Sub SettingsCheckInit()
         If _settingsGlobal IsNot Nothing Then Return
 
-        Debug.WriteLine("Nuget.Configs call without InitSettings, using only temporary values")
+        Debug.WriteLine("Nuget.Configs call without InitSettings, using only temporary values (1.4)")
         InitSettings(sINIcontent:="", bIniUseDebug:=False, applicationName:="",
                         dictionaryOfEnvVars:=Nothing, configSource:=Nothing,
                         localJSONdirName:=IO.Path.GetTempFileName, roamJSONdirNname:=Nothing,
@@ -89,7 +89,7 @@ Partial Public Module GetSet
         Private Sub SettingsCheckInit()
             If _settingsGlobal IsNot Nothing Then Return
 
-            Debug.WriteLine("Settings calls without InitSettings, using only temporary values")
+            Debug.WriteLine("Settings calls without InitSettings, using only guessed values (2.0)")
 
             InitSettings(sINIcontent:=TryFindIniContentByReflection, bIniUseDebug:=TryDetectAppIsDebug,
                      applicationName:=GetAppName,

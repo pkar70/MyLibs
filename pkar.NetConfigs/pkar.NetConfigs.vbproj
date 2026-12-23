@@ -15,7 +15,7 @@
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <IncludeSymbols>True</IncludeSymbols>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Version>3.0.36</Version>
+    <Version>3.0.37</Version>
     <PackageReleaseNotes>One package for both targets, additionaly for .Net 7.0 and some UI; change in Binder (from 1.1.2 to 7.0, for targets other than .Net Standard 1.4)</PackageReleaseNotes>
 	  <GenerateDocumentationFile>True</GenerateDocumentationFile>
 	  <PackageId>pkar.$(AssemblyName)</PackageId>
@@ -40,7 +40,7 @@
 
 	<!-- komponenty dla Uno - on ma swój ExtensionConfiguration (nowszy) -->
 	<ItemGroup Condition="$(TargetFramework.StartsWith('net9.0-'))">
-		<PackageReference Include="Uno.UI" Version="5.6.99" />
+		<PackageReference Include="Uno.WinUI" Version="5.6.99" />
 		<PackageReference Include="Uno.Extensions.Storage" Version="7.2.3" />
 	</ItemGroup>
 
