@@ -1,4 +1,8 @@
 ﻿
+v.3.0.38
+* fix: GetChildKeys zwraca (w wyższych framework) także dane z Machine i OneDrive, a nie tylko z Local i Roam
+* fix: JsonRwConfigurationProvider - zapewnienie bezpieczeństwa przy dziwnych plikach wejściowych
+
 v.5.0.20
 * same as 3.0.20, plus targets for WPF and WinUI3 desktop (previous: pkar.WPF.configs, pkar.winui.configs)
 * in UI targets, + Page.GetSettingsAll and Page.SetSettingsAll

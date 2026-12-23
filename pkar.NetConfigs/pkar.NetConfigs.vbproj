@@ -15,7 +15,7 @@
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <IncludeSymbols>True</IncludeSymbols>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Version>3.0.37</Version>
+    <Version>3.0.38</Version>
     <PackageReleaseNotes>One package for both targets, additionaly for .Net 7.0 and some UI; change in Binder (from 1.1.2 to 7.0, for targets other than .Net Standard 1.4)</PackageReleaseNotes>
 	  <GenerateDocumentationFile>True</GenerateDocumentationFile>
 	  <PackageId>pkar.$(AssemblyName)</PackageId>
@@ -30,7 +30,7 @@
 
 	<!-- Binder dla netstandard1.4 (UWP telefon) -->
 	<ItemGroup Condition="'$(TargetFramework)' == 'netstandard1.4'">
-		<PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="1.1.2" />
+		<PackageReference Include="Microsoft.Extensions.Configuration" Version="1.1.2" />
 	</ItemGroup>
 
 	<!-- Binder dla netstandard2.0 (UWP desktop), oraz inny desktop (MAUI, WPF...) -->

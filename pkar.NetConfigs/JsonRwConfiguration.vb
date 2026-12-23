@@ -133,39 +133,39 @@ end sub
 
 
 
-        Public Overrides Sub Load_Main()
+    Public Overrides Sub Load_Main()
 
-            ' temp: nie odczytujemy
+        ' temp: nie odczytujemy
 
-            ' load settings
-            If Not String.IsNullOrWhiteSpace(_sPathnameLocal) AndAlso IO.File.Exists(_sPathnameLocal) Then
-                Dim sFileContent As String = IO.File.ReadAllText(_sPathnameLocal)
-                Data = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of String, String))(sFileContent)
-            End If
-
-            If Not String.IsNullOrWhiteSpace(_sPathnameRoam) AndAlso IO.File.Exists(_sPathnameRoam) Then
-                Dim sFileContent As String = IO.File.ReadAllText(_sPathnameRoam)
-                DataRoam = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of String, String))(sFileContent)
-            End If
-
+        ' load settings
+        Data = ReadDictionary(_sPathnameLocal)
+        DataRoam = ReadDictionary(_sPathnameLocal)
 
 #If NETCOREAPP3_1_OR_GREATER Or NET48_OR_GREATER Then
-        If Not String.IsNullOrWhiteSpace(_sPathnameMachine) AndAlso IO.File.Exists(_sPathnameMachine) Then
-            Dim sFileContent As String = IO.File.ReadAllText(_sPathnameMachine)
-            DataMachine = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of String, String))(sFileContent)
-        End If
-
-                If Not String.IsNullOrWhiteSpace(_sPathnameOneDrive) AndAlso IO.File.Exists(_sPathnameOneDrive) Then
-            Dim sFileContent As String = IO.File.ReadAllText(_sPathnameOneDrive)
-            DataOneDrive = Newtonsoft.Json.JsonConvert.DeserializeObject(Of Dictionary(Of String, String))(sFileContent)
-        End If
-
+        DataMachine = ReadDictionary(_sPathnameMachine)
+        DataOneDrive = ReadDictionary(_sPathnameOneDrive)
 #End If
 
+    End Sub
 
-        End Sub
 
-        Public Overrides Sub Set_Main(key As String, value As String)
+    Private Shared Function ReadDictionary(filename As String) As Dictionary(Of String, String)
+
+        Dim result As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+        If String.IsNullOrWhiteSpace(filename) Then Return result
+        If Not IO.File.Exists(filename) Then Return result
+        Dim json As String = IO.File.ReadAllText(filename)
+        If String.IsNullOrWhiteSpace(json) Then Return result
+
+        Newtonsoft.Json.JsonConvert.PopulateObject(json, result)
+
+        Return result
+
+    End Function
+
+
+
+    Public Overrides Sub Set_Main(key As String, value As String)
 
             If _bReadOnly Then
                 Data.Remove(key)
@@ -212,10 +212,16 @@ end sub
         End Function
 
         Public Overrides Function GetChildKeys(earlierKeys As IEnumerable(Of String), parentPath As String) As IEnumerable(Of String)
-            Return Data.Keys.Concat(DataRoam.Keys)
-        End Function
+        Dim lista As IEnumerable(Of String) = Data.Keys.Concat(DataRoam.Keys)
 
-    End Class
+#If NETCOREAPP3_1_OR_GREATER Or NET48_OR_GREATER Then
+        lista.concat(DataOneDrive.Keys).Concat(DataMachine.Keys)
+#End If
+
+        Return lista
+    End Function
+
+End Class
 
     Public Class JsonRwConfigurationSource
         Implements MsExtConf.IConfigurationSource
