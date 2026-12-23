@@ -13,7 +13,7 @@
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <IncludeSymbols>True</IncludeSymbols>
     <PackageTags>extensions; string; MAC; path; integer; ISO string; SI prefixes; Julian Day</PackageTags>
-    <Version>3.2.15</Version>
+    <Version>3.2.16</Version>
 	  <GenerateDocumentationFile>True</GenerateDocumentationFile>
 	  <PackageReleaseNotes>String.CountOccurences</PackageReleaseNotes>
     <Company>none</Company>

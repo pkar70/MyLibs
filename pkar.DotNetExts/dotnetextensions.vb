@@ -613,7 +613,7 @@ Partial Public Module DotNetExtensions
         If iInd < 0 Then Return String.Empty
 
         baseString = baseString.Substring(iInd)
-        iInd = baseString.IndexOf(endString)
+        iInd = baseString.IndexOf(endString, startString.Length)
         If iInd < 0 Then Return String.Empty
 
         Return baseString.Substring(0, iInd + endString.Length)
@@ -1049,13 +1049,25 @@ Partial Public Module DotNetExtensions
     ''' </summary>
     <Runtime.CompilerServices.Extension()>
     Public Function CountOccurences(ByVal basestring As String, substring As String) As Integer
-        Dim iCount As Integer = 0
-        Dim iInd As Integer = basestring.IndexOf(substring)
-        While iInd >= 0
-            iCount += 1
-            iInd = basestring.IndexOf(substring, iInd + substring.Length)
-        End While
-        Return iCount
+        ' by GPT
+        If String.IsNullOrEmpty(basestring) Then Return 0
+        If String.IsNullOrEmpty(substring) Then Return 0
+
+        Dim count As Integer = 0
+        Dim pos As Integer = 0
+
+        Do
+            pos = basestring.IndexOf(
+            substring, pos, StringComparison.Ordinal)
+
+            If pos < 0 Then Exit Do
+
+            count += 1
+            pos += substring.Length
+        Loop
+
+        Return count
+
     End Function
 
 
@@ -1740,7 +1752,7 @@ Partial Public Module DotNetExtensions
 #Region "stream"
 
     ''' <summary>
-    ''' compare two streams. Warning: stream position would be changed!
+    ''' compare two streams, from current position. Warning: stream position would be changed! It would not work properly if streams are not seekable (e.g. NetworkStream). Use only for MemoryStream or FileStream.
     ''' </summary>
     ''' <returns>True if streams' content is the same</returns>
     <Runtime.CompilerServices.Extension()>
@@ -1748,6 +1760,10 @@ Partial Public Module DotNetExtensions
         ' This is not merely an optimization, as incrementing one stream's position
         ' should Not affect the position of the other.
         If oStream1.Equals(oStream2) Then Return True
+
+        If oStream1.CanSeek AndAlso oStream2.CanSeek Then
+            If oStream1.Length - oStream1.Position <> oStream2.Length - oStream2.Position Then Return False
+        End If
 
         If oStream1.Length <> oStream2.Length Then Return False
 
@@ -1758,9 +1774,10 @@ Partial Public Module DotNetExtensions
             Dim iBytes1 As Integer = Await oStream1.ReadAsync(oBuf1, 0, 4096)
             Dim iBytes2 As Integer = Await oStream2.ReadAsync(oBuf2, 0, 4096)
 
-            If iBytes1 = 0 Then Return True
+            If iBytes1 = 0 AndAlso iBytes2 = 0 Then Return True
+            If iBytes1 <> iBytes2 Then Return False
 
-            For iLp As Integer = 0 To iBytes1
+            For iLp As Integer = 0 To iBytes1 - 1
                 If oBuf1(iLp) <> oBuf2(iLp) Then Return False
             Next
 

@@ -1,4 +1,7 @@
 ﻿
+# version 3.2.16
+* fix IsSameStreamContent, CountOccurences, SubstringBetweenInclusive
+
 # version 3.2.15
 * fix: CommonPrefixLen, DePascal, EqualsCSAS, TransliterateGreekToLatin
 * changes in ToPOSIXportableFilename, ToHexBytesString
