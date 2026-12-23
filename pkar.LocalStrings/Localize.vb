@@ -34,6 +34,12 @@ Public Class Localize
         _ResManLangList = New List(Of ResManLang)
         _resPrefix = resPrefix
         _fallbackReplace = fallbackReplacePrefix
+
+        _currResMan = Nothing
+        _defaultResMan = Nothing
+        _resmanStack = Nothing
+
+        _ConfigMode = ConfigMode.Uninitialized
     End Sub
 
 
@@ -90,6 +96,8 @@ Public Class Localize
             Return False
         End Try
 
+
+        Dim bBylo as boolean = False
         For Each t In types
             If t.Name.NotStartsWithCI("Resource_") Then Continue For
 
@@ -106,7 +114,10 @@ Public Class Localize
             Dim lang = t.Name.Substring("Resource_".Length).ToLowerInvariant()
 
             AddResMan(lang, rm)
+            bBylo = True
         Next
+
+        if not bbylo then Return False
 
         _ConfigMode = ConfigMode.AutoInit
         Return True
@@ -207,7 +218,7 @@ Public Class Localize
     ''' </summary>
     ''' <returns>Language used previously</returns>
     Public Shared Function SelectCurrentLang() As String
-        Return LangOverride(Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName)
+        Return LangOverride(Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)
     End Function
 
     ''' <summary>
