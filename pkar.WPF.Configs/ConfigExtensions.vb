@@ -1,1 +1,0 @@
-../pkar.Uwp.Configs/ConfigExtensions.vb

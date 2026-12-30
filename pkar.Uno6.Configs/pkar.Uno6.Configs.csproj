@@ -1,7 +1,10 @@
-<Project Sdk="Uno.Sdk">
+﻿<Project Sdk="Uno.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net9.0;net9.0-ios;net9.0-android;net9.0-windows10.0.26100;net9.0-browserwasm;net9.0-desktop</TargetFrameworks>
-    <UnoSingleProject>true</UnoSingleProject>
+
+    <!-- <TargetFrameworks>net9.0;net9.0-ios;net9.0-android;net9.0-windows10.0.26100;net9.0-browserwasm;net9.0-desktop</TargetFrameworks> -->
+
+	  <TargetFrameworks>net9.0;net9.0-ios;net9.0-android;net9.0-windows10.0.26100;net9.0-browserwasm</TargetFrameworks>
+	  <UnoSingleProject>true</UnoSingleProject>
     <OutputType>Library</OutputType>
     <!-- Ensures the .xr.xml files are generated in a proper layout folder -->
     <GenerateLibraryLayout>true</GenerateLibraryLayout>
@@ -13,9 +16,9 @@
       https://aka.platform.uno/singleproject-features
     -->
     
-    <UnoFeatures>
+<!--    <UnoFeatures>
       SkiaRenderer;
-    </UnoFeatures>
+    </UnoFeatures> -->
     
     <RootNamespace>pkar.UI.Configs</RootNamespace>
     
@@ -38,6 +41,15 @@
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     
     <IncludeSymbols>True</IncludeSymbols>
+    
+    <Version>1.0.2</Version>
+    
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+    
+    <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks)</TargetFrameworks>
   </PropertyGroup>
 
   <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
@@ -56,7 +68,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="ConfigExtensions.cs" />
     <None Include="ConfigsUno.cs" />
   </ItemGroup>
 

@@ -15,8 +15,8 @@
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <IncludeSymbols>True</IncludeSymbols>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Version>3.0.38</Version>
-    <PackageReleaseNotes>One package for both targets, additionaly for .Net 7.0 and some UI; change in Binder (from 1.1.2 to 7.0, for targets other than .Net Standard 1.4)</PackageReleaseNotes>
+    <Version>3.1.1</Version>
+    <PackageReleaseNotes>One package for both targets, additionaly for .Net 7.0 and some UI; change in Binder (from 1.1.2 to 7.0, for targets other than .Net Standard 1.4). Fixed guessing from IniLike</PackageReleaseNotes>
 	  <GenerateDocumentationFile>True</GenerateDocumentationFile>
 	  <PackageId>pkar.$(AssemblyName)</PackageId>
 	  <ApplicationManifest>My Project\app.manifest</ApplicationManifest>
@@ -54,17 +54,18 @@
 	</ItemGroup>
 
 	<PropertyGroup Condition="'$(TargetFramework)' == 'net7.0-windows'">
-		<DefineConstants>PK_WPF</DefineConstants>
+		<!--<DefineConstants>PK_WPF</DefineConstants> netconfigs nie używa takiego #if-->
 		<UseWPF>true</UseWPF> 
 	</PropertyGroup>
 
 	<!-- Dla net7.0-windows10.0.19041.0 (czyli WinUI3, Uno/MAUI Windows, Net console) -->
 	<ItemGroup Condition="'$(TargetFramework)' == 'net7.0-windows10.0.19041.0'">
-	      <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.5.240627000" />
+	      <!--<PackageReference Include="Microsoft.WindowsAppSDK" Version="1.5.240627000" />-->
+		<PackageReference Include="Microsoft.WindowsAppSDK" Version="2.0.1" />
 	</ItemGroup>
 
 	<PropertyGroup Condition="'$(TargetFramework)' == 'net7.0-windows10.0.19041.0'">
-		<DefineConstants>PK_WINUI</DefineConstants>
+		<!--<DefineConstants>PK_WINUI</DefineConstants>  netconfigs nie używa takiego #if -->
 		<UseWinUI>true</UseWinUI>
 		<TargetPlatformVersion>10.0.19041.0</TargetPlatformVersion>
 	</PropertyGroup>

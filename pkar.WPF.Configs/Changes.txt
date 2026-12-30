@@ -1,3 +1,8 @@
 ﻿
+v3.0.21
+* uses pkar.Netconfigs v3.0.21
+* target changed from .Net Core 3.1 to .Net 8.0
+* simplest InitSettings (no parameters)
+
 v1.0.0
 * initial release

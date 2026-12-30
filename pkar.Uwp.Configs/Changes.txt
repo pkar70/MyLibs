@@ -1,3 +1,6 @@
 ﻿
+v1.0.30
+* using pkar.Netconfigs 5.0.30
+
 v1.0.0
 * initial release

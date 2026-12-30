@@ -88,14 +88,14 @@ Public Class JsonRwConfigurationProvider
 
     End Function
 
-    Protected Friend Shared Function GetAppName() As String
-        Dim sAssemblyFullName = System.Reflection.Assembly.GetEntryAssembly().FullName
-        Dim oAss As New AssemblyName(sAssemblyFullName)
-        Return oAss.Name
-    End Function
+    'Protected Friend Shared Function GetAppName() As String
+    '    Dim sAssemblyFullName = System.Reflection.Assembly.GetEntryAssembly().FullName
+    '    Dim oAss As New AssemblyName(sAssemblyFullName)
+    '    Return oAss.Name
+    'End Function
 
 #If NETCOREAPP3_1_OR_GREATER Or NET48_OR_GREATER Then
-        Public Sub New(bUseTemp As Boolean, bUseLocal As Boolean, bUseRoam As Boolean, bUseMachine as boolean, bUseOneDrive as boolean, bReadOnly As Boolean)
+    Public Sub New(bUseTemp As Boolean, bUseLocal As Boolean, bUseRoam As Boolean, bUseMachine as boolean, bUseOneDrive as boolean, bReadOnly As Boolean)
 
         Dim sAppName As String = GetAppName()
 
@@ -139,7 +139,7 @@ end sub
 
         ' load settings
         Data = ReadDictionary(_sPathnameLocal)
-        DataRoam = ReadDictionary(_sPathnameLocal)
+        DataRoam = ReadDictionary(_sPathnameRoam)
 
 #If NETCOREAPP3_1_OR_GREATER Or NET48_OR_GREATER Then
         DataMachine = ReadDictionary(_sPathnameMachine)
@@ -167,35 +167,33 @@ end sub
 
     Public Overrides Sub Set_Main(key As String, value As String)
 
-            If _bReadOnly Then
-                Data.Remove(key)
-                DataRoam.Remove(key)
+        If _bReadOnly Then
+            Data.Remove(key)
+            DataRoam.Remove(key)
 #If NETCOREAPP3_1_OR_GREATER Or NET48_OR_GREATER Then
             DataMachine.Remove(key)
             DataOneDrive.Remove(key)
 #End If
-                Return
-            End If
+            Return
+        End If
 
-            If Not String.IsNullOrWhiteSpace(_sPathnameRoam) Then
-                ' interpretujemy [roam]
-                If value.ToLower.StartsWith("[roam]", StringComparison.Ordinal) Then
-                    ' wersja ROAM
-                    value = value.Substring("[roam]".Length)
-                    DataRoam(key) = value
-                    Dim sJson As String = Newtonsoft.Json.JsonConvert.SerializeObject(DataRoam, Newtonsoft.Json.Formatting.Indented)
-                    IO.File.WriteAllText(_sPathnameRoam, sJson)
-                End If
+        Dim bRoam As Boolean = value.ToLower.StartsWith("[roam]", StringComparison.Ordinal)
+        If bRoam Then value = value.Substring("[roam]".Length)
 
-            End If
+        If bRoam AndAlso Not String.IsNullOrWhiteSpace(_sPathnameRoam) Then
+            DataRoam(key) = value
+            Dim sJson As String = Newtonsoft.Json.JsonConvert.SerializeObject(DataRoam, Newtonsoft.Json.Formatting.Indented)
+            IO.File.WriteAllText(_sPathnameRoam, sJson)
+            Return
+        End If
 
-            If Not String.IsNullOrWhiteSpace(_sPathnameLocal) Then
-                Data(key) = value
-                Dim sJson As String = Newtonsoft.Json.JsonConvert.SerializeObject(Data, Newtonsoft.Json.Formatting.Indented)
-                IO.File.WriteAllText(_sPathnameLocal, sJson)
-            End If
+        If Not String.IsNullOrWhiteSpace(_sPathnameLocal) Then
+            Data(key) = value
+            Dim sJson As String = Newtonsoft.Json.JsonConvert.SerializeObject(Data, Newtonsoft.Json.Formatting.Indented)
+            IO.File.WriteAllText(_sPathnameLocal, sJson)
+        End If
 
-        End Sub
+    End Sub
 
         Public Overrides Function TryGet(key As String, ByRef value As String) As Boolean
 

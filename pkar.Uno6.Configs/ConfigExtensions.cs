@@ -2,7 +2,7 @@
 
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
-using VBlib = pkar.NetConfigs;
+//using VBlib = pkar.NetConfigs;
 
 namespace pkar.UI.Configs
 {
@@ -39,7 +39,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            string sTxt = VBlib.GetSet.GetSettingsString(sName, sDefault);
+            string sTxt = pkar.NetConfigs.GetSet.GetSettingsString(sName, sDefault);
             oItem.Text = sTxt;
         }
 
@@ -69,7 +69,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            VBlib.GetSet.SetSettingsString(sName, oItem.Text, useRoam);
+            pkar.NetConfigs.GetSet.SetSettingsString(sName, oItem.Text, useRoam);
         }
         #endregion
 
@@ -106,7 +106,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            string sTxt = VBlib.GetSet.GetSettingsString(sName, sDefault);
+            string sTxt = pkar.NetConfigs.GetSet.GetSettingsString(sName, sDefault);
             oItem.Text = sTxt;
         }
 
@@ -140,7 +140,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            VBlib.GetSet.SetSettingsString(sName, oItem.Text, useRoam);
+            pkar.NetConfigs.GetSet.SetSettingsString(sName, oItem.Text, useRoam);
         }
 
         #endregion
@@ -188,7 +188,7 @@ namespace pkar.UI.Configs
             if (!double.TryParse(oItem.Text, out dTmp))
                 return;
             dTmp *= dScale;
-            VBlib.GetSet.SetSettingsInt(sName, (int)Math.Round(dTmp), useRoam);
+            pkar.NetConfigs.GetSet.SetSettingsInt(sName, (int)Math.Round(dTmp), useRoam);
         }
 
         /// <summary>
@@ -217,7 +217,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            int dTmp = VBlib.GetSet.GetSettingsInt(sName);
+            int dTmp = pkar.NetConfigs.GetSet.GetSettingsInt(sName);
             dTmp = (int)Math.Round(dTmp / dScale);
             oItem.Text = dTmp.ToString();
         }
@@ -261,7 +261,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            bool bBool = VBlib.GetSet.GetSettingsBool(sName, bDefault);
+            bool bBool = pkar.NetConfigs.GetSet.GetSettingsBool(sName, bDefault);
             oItem.IsOn = bBool;
         }
 
@@ -294,7 +294,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            VBlib.GetSet.SetSettingsBool(sName, oItem.IsOn, useRoam);
+            pkar.NetConfigs.GetSet.SetSettingsBool(sName, oItem.IsOn, useRoam);
         }
 
         #endregion
@@ -329,7 +329,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            bool bBool = VBlib.GetSet.GetSettingsBool(sName, bDefault);
+            bool bBool = pkar.NetConfigs.GetSet.GetSettingsBool(sName, bDefault);
             oItem.IsChecked = bBool;
         }
 
@@ -359,7 +359,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            VBlib.GetSet.SetSettingsBool(sName, (bool)oItem.IsChecked, useRoam);
+            pkar.NetConfigs.GetSet.SetSettingsBool(sName, (bool)oItem.IsChecked, useRoam);
         }
         #endregion
 
@@ -395,7 +395,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            string sTxt = VBlib.GetSet.GetSettingsString(sName, sDefault);
+            string sTxt = pkar.NetConfigs.GetSet.GetSettingsString(sName, sDefault);
             oItem.Password = sTxt;
         }
 
@@ -426,7 +426,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            VBlib.GetSet.SetSettingsString(sName, oItem.Password, useRoam);
+            pkar.NetConfigs.GetSet.SetSettingsString(sName, oItem.Password, useRoam);
         }
 
         #endregion
@@ -465,7 +465,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            bool bBool = VBlib.GetSet.GetSettingsBool(sName, bDefault);
+            bool bBool = pkar.NetConfigs.GetSet.GetSettingsBool(sName, bDefault);
             oItem.IsChecked = bBool;
         }
 
@@ -495,7 +495,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            VBlib.GetSet.SetSettingsBool(sName, (bool)oItem.IsChecked, useRoam);
+            pkar.NetConfigs.GetSet.SetSettingsBool(sName, (bool)oItem.IsChecked, useRoam);
         }
 
         #endregion
@@ -533,7 +533,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            VBlib.GetSet.SetSettingsInt(sName, (int)Math.Round(oItem.Value), useRoam);
+            pkar.NetConfigs.GetSet.SetSettingsInt(sName, (int)Math.Round(oItem.Value), useRoam);
         }
 
         /// <summary>
@@ -554,7 +554,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            oItem.Value = VBlib.GetSet.GetSettingsInt(sName);
+            oItem.Value = pkar.NetConfigs.GetSet.GetSettingsInt(sName);
         }
         #endregion
 
@@ -586,7 +586,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            VBlib.GetSet.SetSettingsInt(sName, oItem.SelectedIndex, useRoam);
+            pkar.NetConfigs.GetSet.SetSettingsInt(sName, oItem.SelectedIndex, useRoam);
         }
 
         /// <summary>
@@ -605,7 +605,7 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            int temp = VBlib.GetSet.GetSettingsInt(sName);
+            int temp = pkar.NetConfigs.GetSet.GetSettingsInt(sName);
             if (temp < oItem.Items.Count)
             {
                 oItem.SelectedIndex = temp;
@@ -644,32 +644,13 @@ namespace pkar.UI.Configs
         /// <param name="useRoam">True if value should be placed also in roaming settings</param>
         public static void SetSettingsDate(this CalendarDatePicker oItem, string sName, bool useRoam)
         {
-            /* TODO ERROR: Skipped IfDirectiveTrivia
-            #If PK_WPF Then
-            *//* TODO ERROR: Skipped DisabledTextTrivia
-                    If oItem.SelectedDate Is Nothing Then Return
-            *//* TODO ERROR: Skipped ElseDirectiveTrivia
-            #Else
-            */
             if (oItem.Date is null)
                 return;
-            /* TODO ERROR: Skipped EndIfDirectiveTrivia
-            #End If
-            */
+
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
 
-            /* TODO ERROR: Skipped IfDirectiveTrivia
-            #If PK_WPF Then
-            *//* TODO ERROR: Skipped DisabledTextTrivia
-                    VBlib.SetSettingsDate(sName, oItem.SelectedDate.Value, useRoam)
-            *//* TODO ERROR: Skipped ElseDirectiveTrivia
-            #Else
-            */
-            VBlib.GetSet.SetSettingsDate(sName, oItem.Date.Value, useRoam);
-            /* TODO ERROR: Skipped EndIfDirectiveTrivia
-            #End If
-            */
+            pkar.NetConfigs.GetSet.SetSettingsDate(sName, oItem.Date.Value, useRoam);
         }
 
         /// <summary>
@@ -688,18 +669,8 @@ namespace pkar.UI.Configs
         {
             if (string.IsNullOrEmpty(sName))
                 sName = oItem.Name;
-            var dDTOff = VBlib.GetSet.GetSettingsDate(sName);
-            /* TODO ERROR: Skipped IfDirectiveTrivia
-            #If PK_WPF Then
-            *//* TODO ERROR: Skipped DisabledTextTrivia
-                    oItem.SelectedDate = New Date(dDTOff.Ticks)
-            *//* TODO ERROR: Skipped ElseDirectiveTrivia
-            #Else
-            */
+            var dDTOff = pkar.NetConfigs.GetSet.GetSettingsDate(sName);
             oItem.Date = dDTOff;
-            /* TODO ERROR: Skipped EndIfDirectiveTrivia
-            #End If
-            */
         }
 
         #endregion

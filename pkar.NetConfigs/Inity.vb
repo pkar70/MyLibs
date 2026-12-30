@@ -4,73 +4,83 @@ Imports Microsoft.Extensions.Configuration
 Public Enum ConfigMode
     Uninitialized
     AutoInitBase
-    AutoIInitPlatform
+    AutoInitPlatform
     AppInit
 End Enum
 
 
 Partial Public Module GetSet
 
-        Private _ConfigMode As ConfigMode = ConfigMode.Uninitialized
+    Private _ConfigMode As ConfigMode = ConfigMode.Uninitialized
 
-        ''' <summary>
-        ''' Return type of initialization of library (by app, by auto-guess mechanism, etc.)
-        ''' </summary>
-        Public ReadOnly Property ConfigMode As ConfigMode
-            Get
-                Return _ConfigMode
-            End Get
-        End Property
+    ''' <summary>
+    ''' Return type of initialization of library (by app, by auto-guess mechanism, etc.)
+    ''' </summary>
+    Public ReadOnly Property ConfigMode As ConfigMode
+        Get
+            Return _ConfigMode
+        End Get
+    End Property
 
-        ''' <summary>
-        ''' return TRUE if there are some settings (by InitSettings or by auto-init)
-        ''' </summary>
-        ''' <returns></returns>
-        Public Function IsInitialized() As Boolean
-            Return _settingsGlobal IsNot Nothing
-        End Function
-
-
-        Private _settingsGlobal As IConfigurationRoot
-        Private Const ScopePrefix As String = "Pkar.Scope:"
+    ''' <summary>
+    ''' return TRUE if there are some settings (by InitSettings or by auto-init)
+    ''' </summary>
+    ''' <returns></returns>
+    Public Function IsInitialized() As Boolean
+        Return _settingsGlobal IsNot Nothing
+    End Function
 
 
-        ''' <summary>
-        ''' initialization of library - fully customisable IConfigurationRoot
-        ''' </summary>
-        ''' <param name="settings"></param>
-        <Obsolete("Use InitSettings (without 'Lib' prefix)")>
-        Public Sub LibInitSettings(settings As IConfigurationRoot)
-            _settingsGlobal = settings
-            _ConfigMode = ConfigMode.AppInit
-        End Sub
+    Private _settingsGlobal As IConfigurationRoot
+    Private Const ScopePrefix As String = "Pkar.Scope:"
 
-        ''' <summary>
-        ''' initialization of library - fully customisable IConfigurationRoot
-        ''' </summary>
-        ''' <param name="settings"></param>
-        Public Sub InitSettings(settings As IConfigurationRoot)
-            _settingsGlobal = settings
-            _ConfigMode = ConfigMode.AppInit
-        End Sub
+
+    ''' <summary>
+    ''' initialization of library - fully customisable IConfigurationRoot
+    ''' </summary>
+    ''' <param name="settings"></param>
+    <Obsolete("Use InitSettings (without 'Lib' prefix)")>
+    Public Sub LibInitSettings(settings As IConfigurationRoot)
+        _settingsGlobal = settings
+        _ConfigMode = ConfigMode.AppInit
+    End Sub
+
+    ''' <summary>
+    ''' initialization of library - fully customisable IConfigurationRoot
+    ''' </summary>
+    ''' <param name="settings"></param>
+    Public Sub InitSettings(settings As IConfigurationRoot)
+        _settingsGlobal = settings
+        _ConfigMode = ConfigMode.AppInit
+    End Sub
 
 #Region "CheckInit, auto-config"
 
-        ' This is autoconfiguration for cases when app doesn't call InitSettings.
-        ' Trying to guess config sources
-        ' For .Net Standard 1.4 (dedicated to UWP <= 15063, Windows Mobile), it is only temporary JSON file
-        ' For .Net Standard 2.0 (dedicated to UWP > 15063, Windows Desktop), it can get INI content from reflection, Environment variables, JSON files (local and roaming), command line arguments
-        ' For .Net7-windows (dedicated to WPF, MAUI-win, WinUI3, Uno-Win), same as .Net Standard 2.0
-        ' For .Net9-android, it is local JSON file (in app data folder) and INI content from reflection (if available)
-        '' For .Net9-ios, same as .Net9-android
-        '' For .Net9-web, same as .Net9-android, but local JSON file is in browser local storage (if available)
+    ' This is autoconfiguration for cases when app doesn't call InitSettings.
+    ' Trying to guess config sources
+    ' For .Net Standard 1.4 (dedicated to UWP <= 15063, Windows Mobile), it is only temporary JSON file
+    ' For .Net Standard 2.0 (dedicated to UWP > 15063, Windows Desktop), it can get INI content from reflection, Environment variables, JSON files (local and roaming), command line arguments
+    ' For .Net7-windows (dedicated to WPF, MAUI-win, WinUI3, Uno-Win), same as .Net Standard 2.0
+    ' For .Net9-android, it is local JSON file (in app data folder) and INI content from reflection (if available)
+    '' For .Net9-ios, same as .Net9-android
+    '' For .Net9-web, same as .Net9-android, but local JSON file is in browser local storage (if available)
 
+
+
+    Private Sub SettingsCheckInit()
+        Static _initLock As New Object
+
+        SyncLock _initLock
+            If _settingsGlobal IsNot Nothing Then Return
+            SettingsCheckInit_Main()
+        End SyncLock
+    End Sub
 
 #If NETSTANDARD1_4 Then
 
         ' version for Windows Mobile (UWP 15063)
 
-        Private Sub SettingsCheckInit()
+        Private Sub SettingsCheckInit_Main()
         If _settingsGlobal IsNot Nothing Then Return
 
         Debug.WriteLine("Nuget.Configs call without InitSettings, using only temporary values (1.4)")
@@ -84,14 +94,14 @@ Partial Public Module GetSet
 
 #ElseIf NETSTANDARD2_0 Then
 
-        ' version for current UWP (desktop)
+    ' version for current UWP (desktop)
 
-        Private Sub SettingsCheckInit()
-            If _settingsGlobal IsNot Nothing Then Return
+    Private Sub SettingsCheckInit_Main()
+        If _settingsGlobal IsNot Nothing Then Return
 
-            Debug.WriteLine("Settings calls without InitSettings, using only guessed values (2.0)")
+        Debug.WriteLine("Settings calls without InitSettings, using only guessed values (2.0)")
 
-            InitSettings(sINIcontent:=TryFindIniContentByReflection, bIniUseDebug:=TryDetectAppIsDebug,
+        InitSettings(sINIcontent:=TryFindIniContentByReflection, bIniUseDebug:=TryDetectAppIsDebug,
                      applicationName:=GetAppName,
                      dictionaryOfEnvVars:=Environment.GetEnvironmentVariables,
                      configSource:=Nothing,
@@ -99,13 +109,13 @@ Partial Public Module GetSet
                      bJSONreadOnly:=False,
                      cmdLineArgs:=Environment.GetCommandLineArgs.ToList)
 
-            _ConfigMode = ConfigMode.AutoInitBase
-        End Sub
+        _ConfigMode = ConfigMode.AutoInitBase
+    End Sub
 #ElseIf NET7_0_OR_GREATER Then
 
         ' version for WPF, MAUI, WinUI3, Uno Win
 
-        Private Sub SettingsCheckInit()
+        Private Sub SettingsCheckInit_Main()
             If _settingsGlobal IsNot Nothing Then Return
 
             Dim sIniContent As String = TryFindIniContentByReflection()
@@ -118,7 +128,6 @@ Partial Public Module GetSet
                 Debug.WriteLine("Settings calls without InitSettings, guessing (.Net7+)...")
 
                 If Not String.IsNullOrWhiteSpace(sIniContent) Then
-                Else
                     Debug.WriteLine($"   and using sIniContent (len: {sIniContent.Length}).")
                 End If
 
@@ -141,9 +150,10 @@ Partial Public Module GetSet
                     Debug.WriteLine($"Settings calls without InitSettings, using sIniContent (len: {sIniContent.Length}) and local JSON")
                 End If
 
+                ' applicationName is not applicable - we don't have Environment variables 
                 InitSettings(sINIcontent:=sIniContent,
                         bIniUseDebug:=False,
-                        applicationName:=GetAppName,
+                        applicationName:=Nothing,
                         dictionaryOfEnvVars:=Nothing,
                         configSource:=Nothing,
                         localJSONdirName:=GetDesktopLocalSettingsDirname,
@@ -153,7 +163,7 @@ Partial Public Module GetSet
             End If
 
 
-            _ConfigMode = ConfigMode.AutoIInitPlatform
+            _ConfigMode = ConfigMode.AutoInitPlatform
 
         End Sub
 
@@ -176,7 +186,18 @@ Partial Public Module GetSet
             Dim asm As Assembly = System.Reflection.Assembly.GetEntryAssembly()
             If asm Is Nothing Then Return ""
 
-            Dim t As Type = asm.GetType("IniLikeDefaults", throwOnError:=False, ignoreCase:=False)
+            ' nie działa - bo szuka nie po .Name!
+            ' Dim t As Type = asm.GetType("IniLikeDefaults", throwOnError:=False, ignoreCase:=False)
+
+            Dim t As Type = Nothing
+            For Each typek In asm.DefinedTypes
+                Debug.WriteLine("TryFindIniContentByReflection: " & typek.FullName)
+                If typek.Name = "IniLikeDefaults" Then
+                    t = typek
+                    Exit For
+                End If
+            Next
+
             If t Is Nothing Then
                 For Each subasm As AssemblyName In asm.GetReferencedAssemblies
                     If subasm.Name.ToLowerInvariant.StartsWith("vblib") Then
@@ -185,9 +206,16 @@ Partial Public Module GetSet
                         Catch ex As Exception
                             Continue For
                         End Try
-                        t = asm.GetType("IniLikeDefaults", throwOnError:=False, ignoreCase:=False)
-                        If t IsNot Nothing Then Exit For
+
+                        For Each typek In asm.DefinedTypes
+                            Debug.WriteLine("TryFindIniContentByReflection: " & typek.FullName)
+                            If typek.Name = "IniLikeDefaults" Then
+                                t = typek
+                                Exit For
+                            End If
+                        Next
                     End If
+                    If t IsNot Nothing Then Exit For
                 Next
             End If
 
@@ -317,9 +345,10 @@ Partial Public Module GetSet
                 Return sPath
             End If
 
-            ' WPF = C:\Users\xxx\AppData\Local 
-            sPath = sPath.Replace("Local", "Roaming")
-            sPath = IO.Path.Combine(sPath, GetAppName)
+        ' WPF = C:\Users\xxx\AppData\Local 
+        ' może po prostu Dim sPath As String = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) ?
+        sPath = sPath.Replace("\Local", "\Roaming")
+        sPath = IO.Path.Combine(sPath, GetAppName)
             IO.Directory.CreateDirectory(sPath)
             Return sPath
 
@@ -405,16 +434,17 @@ Partial Public Module GetSet
                 oBuilder = oBuilder.AddIniReleaseDebugSettings(sINIcontent, bIniUseDebug)
             End If
 
-            Dim sAppName As String = GetAppName()
 
-            Debug.WriteLine("InitSettings v2 2")
+        Debug.WriteLine("InitSettings v2 2")
 
             Dim dictionaryOfEnvVars As IDictionary = Environment.GetEnvironmentVariables()
-            If bUseEnvVars AndAlso dictionaryOfEnvVars IsNot Nothing Then
-                oBuilder = oBuilder.AddEnvironmentVariablesROConfigurationSource(sAppName, dictionaryOfEnvVars) ' Environment.GetEnvironmentVariables, Std 2.0
-            End If
+        If bUseEnvVars AndAlso dictionaryOfEnvVars IsNot Nothing Then
+            Dim sAppName As String = GetAppName()
+            oBuilder = oBuilder.AddEnvironmentVariablesROConfigurationSource(sAppName, dictionaryOfEnvVars) ' Environment.GetEnvironmentVariables, Std 2.0
+        End If
 
-            Debug.WriteLine("InitSettings v2 3")
+
+        Debug.WriteLine("InitSettings v2 3")
 
             If configSource IsNot Nothing Then
                 oBuilder = oBuilder.Add(configSource)
@@ -518,11 +548,16 @@ Partial Public Module GetSet
 
 
         Public Function DumpSettings() As String
-            ' GetDebugView(IConfigurationRoot) - ale to od późniejszych .Net, od platform extension 3
+        ' GetDebugView(IConfigurationRoot) - ale to od późniejszych .Net, od platform extension 3
 
-            Dim sRet As String = "Dump settings (Nuget pkar.NetConfigs)" & vbCrLf
+        Dim sRet As String = "Dump settings (Nuget pkar.NetConfigs)" & vbCrLf
 
-            For Each oSett In _settingsGlobal.AsEnumerable
+        If _settingsGlobal Is Nothing Then
+            sRet = sRet & "Settings not initialized" & vbCrLf
+            Return sRet
+        End If
+
+        For Each oSett In _settingsGlobal.AsEnumerable
                 sRet = sRet & oSett.Key & vbTab & oSett.Value & vbCrLf
             Next
 

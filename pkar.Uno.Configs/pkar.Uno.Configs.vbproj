@@ -11,7 +11,7 @@
     <Version>2.0.1</Version>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="pkar.NetConfigs" Version="2.0.5" />
+    <PackageReference Include="pkar.NetConfigs" Version="2.0.10" />
     <PackageReference Include="Uno.WinUI" Version="5.0.48" />
   </ItemGroup>
   <Choose>

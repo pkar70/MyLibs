@@ -1,8 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
 
   <PropertyGroup>
     <RootNamespace>pkar.WPF.Configs</RootNamespace>
-    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <RootNamespace>pkar.UI.Configs</RootNamespace>
     <UseWPF>true</UseWPF>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
@@ -16,10 +16,11 @@
   <RepositoryType></RepositoryType>
   <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
   <IncludeSymbols>True</IncludeSymbols>
-  <Version>2.0.2</Version>
+  <Version>3.1.1</Version>
   <PackageProjectUrl>https://github.com/pkar70/MyLibs/pkar.WPF.Configs</PackageProjectUrl>
-  <PackageReleaseNotes>bump NetConfigs version to .8</PackageReleaseNotes>
+  <PackageReleaseNotes>[TextBox|Slider].[Get|Set]SettingsDouble</PackageReleaseNotes>
   <RepositoryUrl>https://github.com/pkar70/MyLibs/tree/master/pkar.WPF.Configs</RepositoryUrl>
+  <SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -39,7 +40,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="pkar.NetConfigs" Version="2.0.8" />
+    <PackageReference Include="pkar.NetConfigs" Version="3.1.1" />
   </ItemGroup>
 
   <ItemGroup>
@@ -48,5 +49,7 @@
       <PackagePath>\</PackagePath>
     </None>
   </ItemGroup>
+
+  <Import Project="..\pkar.UI.Config.shared\pkar.UI.Config.shared.projitems" Label="Shared" />
 
 </Project>

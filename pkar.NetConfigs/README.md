@@ -15,19 +15,48 @@
   Two previous branches of this library were pkar.NetConfigs.1.* (for .Net Standard 1.4) and pkar.NetConfigs.2.* (for .Net Standard 2.0). Since 2026.07, these two branches are merged into one multitargetted Nuget (version 3.*). Current targets are:
   * .Net Standard 1.4 (for phones, i.e. UWP 15063)
   * .Net Standard 2.0 (for desktop UWP, i.e. UWP 16299+)
-  * .Net 7.0, for WPF, Uno, WinUI3, MAUI
-
-  Version 1.x and 2.x used Microsoft.Extensions.Configuration.Binder 1.1.2, which was last version that works in .Net Standard 1.4; but destroys Entity Framework.
-  Version 3.x for .Net Standard 1.4 still uses Binder 1.12, but other targets uses Binder from Microsoft.Extensions.Configuration 7.0.
+  * .Net 7.0-Windows (for WPF)
+  * .Net 7.0-windows10.0.19041.0 (for WinUI3, Uno-Windows, MAUI-Windows)
+  * .Net 9.0-Android, .Net 9.0-iOS (for MAUI and Uno)
+   
+  Version 1.x and 2.x used Microsoft.Extensions.Configuration 1.1.2, which was last version that works in .Net Standard 1.4; but destroys Entity Framework.
+  Version 3.x for .Net Standard 1.4 still uses Configuration 1.12, but other targets uses Binder from Microsoft.Extensions.Configuration 7.0.
 
 
 # settings methods
 
 ## initialization
 
-Without init, you get only read/write config in temporaty JSON file (in user temp directory). Since version 3.x, auto-init also uses some other data:
-* for .Net Standard 2.0 and .Net 8.0, it tries to find Public Shared sIniContent As String in class IniLikeDefaults in your project.
-* for .Net Standard 2.0 and desktop .Net 8.0, it also tries to determine application name, environment variables, command line arguments, and both local and roaming JSON settings.
+You can call InitSettings, or use library without init - it can guess some config sources. Practically, you have to call init only on older UWP.
+
++-----------------------+-------+-------+-----------+-------------+-------------+------------+
+| config source         | Std14 | Std20 | .Net7-Win | .Net7-Win10 | .Net9-Andro | .Net9-iOS  |
++-----------------------+-------+-------+-----------+-------------+-------------+------------+
+| IniLikeDefaults       |       | YES*  | YES*      | YES*        | YES*        | YES*       |
+| environment variables |       | YES   | YES       | YES         | YES*        | YES*       | 
+| ConfigSource param    |       |       |           |             |             |            |
+| temporary JSON file   | YES   |       |           |             |             |            |
+| local JSON file       |       | YES   | YES       | YES         | YES         | YES        | 
+| roaming JSON file     |       | YES   | YES       | YES         | YES         | YES        | 
+| command line params   |       | YES   | YES       | YES         | YES*        | YES*       | 
++-----------------------+-------+-------+-----------+-------------+-------------+------------+
+| platform              | Std14 | Std20 | .Net7-Win | .Net7-Win10 | .Net9-Andro | .Net9-iOS  |
++-----------------------+-------+-------+-----------+-------------+-------------+------------+
+| UWP phone             | ++++  |       |           |             |             |            | 
+| UWP desktop (16236)   |       | ++++  |           |             |             |            |
+| WPF                   |       |       | ++++      |             |             |            |
+| WinUI3                |       |       |           | ++++        |             |            |
+| Uno on WinUI, windows |       |       |           | ++++        |             |            |
+| MAUI windows          |       |       |           | ++++        |             |            |
+| MAUI/Uno Android      |       |       |           |             | ++++        |            |
+| MAUI/Uno iOS          |       |       |           |             |             | ++++       |
++-----------------------+-------+-------+-----------+-------------+-------------+------------+
+| platform              | Std14 | Std20 | .Net7-Win | .Net7-Win10 | .Net9-Andro | .Net9-iOS  |
++-----------------------+-------+-------+-----------+-------------+-------------+------------+
+
+ IniLikeDefaults is auto-used only if it can be found using reflection (so, on UWP, probably only in debug mode).
+ Command line parameters and environment variables has no meaning on Android and iOS.
+
 
 You can init library by using fully customizable IConfigurationRoot
 
